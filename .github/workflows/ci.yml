@@ -17,6 +17,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Prepare Firebase options stub for CI
+        run: |
+          if [ ! -f lib/firebase_options.dart ]; then
+            cp lib/firebase_options.example.dart lib/firebase_options.dart
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
