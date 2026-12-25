@@ -17,8 +17,6 @@ import 'package:ecommerce_app/features/catalog/presentation/screens/product_deta
 import 'package:ecommerce_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_app/features/checkout/presentation/screens/stripe_webview_screen.dart';
 import 'package:ecommerce_app/features/compare/presentation/screens/compare_screen.dart';
-import 'package:ecommerce_app/features/concierge/presentation/cubit/concierge_cubit.dart';
-import 'package:ecommerce_app/features/concierge/presentation/screens/concierge_screen.dart';
 import 'package:ecommerce_app/features/main_layout/main_layout.dart';
 import 'package:ecommerce_app/features/wishlist/presentation/screens/wishlist_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -94,13 +92,6 @@ class AppRouter {
       GoRoute(
         path: '/compare',
         builder: (_, __) => const CompareScreen(),
-      ),
-      GoRoute(
-        path: '/concierge',
-        builder: (_, __) => BlocProvider(
-          create: (_) => getIt<ConciergeCubit>(),
-          child: const ConciergeScreen(),
-        ),
       ),
       GoRoute(
         path: '/auth/sign-in',

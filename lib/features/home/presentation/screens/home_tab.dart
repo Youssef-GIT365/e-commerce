@@ -41,13 +41,6 @@ class HomeTab extends StatelessWidget {
                     Row(
                       children: [
                         _HeaderIconButton(
-                          icon: Icons.auto_awesome_rounded,
-                          iconColor: velora.accent,
-                          tooltip: l10n.aiConcierge,
-                          onTap: () => context.push('/concierge'),
-                        ),
-                        const SizedBox(width: 8),
-                        _HeaderIconButton(
                           icon: Icons.favorite_border_rounded,
                           tooltip: l10n.wishlist,
                           onTap: () => context.push('/wishlist'),
@@ -434,7 +427,6 @@ class HomeTab extends StatelessWidget {
 
 class _HeaderIconButton extends StatelessWidget {
   final IconData icon;
-  final Color? iconColor;
   final int badgeCount;
   final String tooltip;
   final VoidCallback onTap;
@@ -443,7 +435,6 @@ class _HeaderIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.iconColor,
     this.badgeCount = 0,
   });
 
@@ -471,7 +462,7 @@ class _HeaderIconButton extends StatelessWidget {
               label: Text('$badgeCount'),
               backgroundColor: velora.accent,
               textColor: velora.onAccent,
-              child: Icon(icon, size: 20, color: iconColor ?? scheme.onSurface),
+              child: Icon(icon, size: 20, color: scheme.onSurface),
             ),
           ),
         ),

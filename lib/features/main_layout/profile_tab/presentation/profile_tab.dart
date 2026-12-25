@@ -263,11 +263,6 @@ class _ProfileTabState extends State<ProfileTab> {
               title: l10n.compareProducts,
               onTap: () => context.push('/compare'),
             ),
-            _MenuTile(
-              icon: Icons.auto_awesome_rounded,
-              title: l10n.aiConcierge,
-              onTap: () => context.push('/concierge'),
-            ),
             if (isLoggedIn) ...[
               _MenuTile(
                 icon: Icons.location_on_outlined,

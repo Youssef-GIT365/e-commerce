@@ -15,7 +15,6 @@ import 'package:ecommerce_app/features/catalog/presentation/cubit/catalog_cubit.
 import 'package:ecommerce_app/features/catalog/presentation/cubit/categories_cubit.dart';
 import 'package:ecommerce_app/features/catalog/presentation/cubit/product_details_cubit.dart';
 import 'package:ecommerce_app/features/compare/presentation/cubit/compare_cubit.dart';
-import 'package:ecommerce_app/features/concierge/presentation/cubit/concierge_cubit.dart';
 import 'package:ecommerce_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:ecommerce_app/features/orders/data/repositories_impl/firebase_orders_repository_impl.dart';
 import 'package:ecommerce_app/features/orders/presentation/cubit/orders_cubit.dart';
@@ -160,12 +159,6 @@ class AppDi {
     if (!getIt.isRegistered<AddressesCubit>()) {
       getIt.registerFactory<AddressesCubit>(
         () => AddressesCubit(getIt<AddressesRepository>()),
-      );
-    }
-
-    if (!getIt.isRegistered<ConciergeCubit>()) {
-      getIt.registerFactory<ConciergeCubit>(
-        () => ConciergeCubit(getIt<CatalogRepository>()),
       );
     }
 
