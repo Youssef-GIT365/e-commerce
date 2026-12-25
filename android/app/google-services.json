@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "60020927250",
+    "project_id": "velora-commerce-2026",
+    "storage_bucket": "velora-commerce-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:60020927250:android:21533eb79dd7f88d6821cb",
+        "android_client_info": {
+          "package_name": "com.example.ecommerce_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBeQvTMhyGlycdFEhekaNzWQ2NB4sIBaNA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public read-only catalog for Guest Mode & signed-in shoppers
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /subcategories/{subCategoryId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /brands/{brandId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Strict per-user isolation for profile, cart, wishlist, and addresses
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{subcollection=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Orders: users can only create/read their own orders
+    match /orders/{orderId} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

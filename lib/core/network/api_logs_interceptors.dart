@@ -102,7 +102,7 @@ class ApiLogsInterceptor extends InterceptorsWrapper {
     }
 
     log(
-      "❌ API Logs Error Response: ${err.requestOptions.path}",
+      "❌ API Logs Error [${err.response?.statusCode ?? err.type.name}]: ${err.requestOptions.path} -> ${redactBody(err.response?.data ?? err.message)}",
       name: "API Logs",
     );
 

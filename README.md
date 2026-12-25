@@ -4,13 +4,13 @@
 
 ### Modern Luxury Flutter E-Commerce Application
 
-**Feature-First Clean Architecture • BLoC / Cubit • `go_router` • Material 3 Light & Dark • Bilingual EN/AR (RTL) • Offline-First • Stripe & COD • 27 Automated Tests • GitHub Actions CI**
+**Feature-First Clean Architecture • Firebase Auth & Cloud Firestore • BLoC / Cubit • `go_router` • Material 3 Light & Dark • Bilingual EN/AR (RTL) • Offline-First • 30 Automated Tests • GitHub Actions CI**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.3%2B-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
+[![Firebase](https://img.shields.io/badge/Backend-Firebase%20Auth%20%26%20Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
 [![State Management](https://img.shields.io/badge/State-BLoC%20%2F%20Cubit-1C1917?style=flat-square)](https://bloclibrary.dev)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20Feature--First-A16207?style=flat-square)](#architecture)
-[![Tests](https://img.shields.io/badge/Tests-27%20Passing-15803D?style=flat-square)](#testing--ci)
+[![Tests](https://img.shields.io/badge/Tests-30%20Passing-15803D?style=flat-square)](#testing--ci)
 
 </div>
 

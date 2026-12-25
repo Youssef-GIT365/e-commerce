@@ -49,7 +49,6 @@ class VeloraProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  flex: 11,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -195,121 +194,120 @@ class VeloraProductCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  flex: 9,
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (product.brand != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (product.brand != null)
+                        Text(
+                          product.brand!.name.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: velora.accent,
+                          ),
+                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        product.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.star_rounded,
+                              size: 14, color: velora.accent),
+                          const SizedBox(width: 3),
                           Text(
-                            product.brand!.name.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                              color: velora.accent,
+                            '${product.ratingsAverage}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        const SizedBox(height: 2),
-                        Text(
-                          product.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurface,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.25,
-                                  ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(Icons.star_rounded,
-                                size: 14, color: velora.accent),
-                            const SizedBox(width: 3),
-                            Text(
-                              '${product.ratingsAverage}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
                               '(${product.ratingsQuantity})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 10,
                                 color: velora.textSecondary,
                               ),
                             ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'EGP ${product.effectivePrice.toStringAsFixed(0)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (product.hasDiscount)
                                   Text(
-                                    'EGP ${product.effectivePrice.toStringAsFixed(0)}',
+                                    'EGP ${product.price.toStringAsFixed(0)}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: velora.textSecondary,
+                                      decoration: TextDecoration.lineThrough,
                                     ),
                                   ),
-                                  if (product.hasDiscount)
-                                    Text(
-                                      'EGP ${product.price.toStringAsFixed(0)}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: velora.textSecondary,
-                                        decoration: TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                ],
+                              ],
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () {
+                              if (!_isLoggedIn) {
+                                showGuestSignInPrompt(context);
+                                return;
+                              }
+                              context.read<CartCubit>().addToCart(product.id);
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: scheme.primary,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.add_rounded,
+                                size: 18,
+                                color: scheme.onPrimary,
                               ),
                             ),
-                            InkWell(
-                              onTap: () {
-                                if (!_isLoggedIn) {
-                                  showGuestSignInPrompt(context);
-                                  return;
-                                }
-                                context
-                                    .read<CartCubit>()
-                                    .addToCart(product.id);
-                              },
-                              borderRadius: BorderRadius.circular(10),
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: scheme.primary,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  Icons.add_rounded,
-                                  size: 18,
-                                  color: scheme.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -126,11 +126,17 @@ class OrdersState extends Equatable {
 class OrdersCubit extends Cubit<OrdersState> {
   final OrdersRepository _repository;
   final SecureSessionManager _session;
+  final String? Function()? _uidProvider;
 
-  OrdersCubit(this._repository, this._session) : super(const OrdersState());
+  OrdersCubit(
+    this._repository,
+    this._session, {
+    String? Function()? uidProvider,
+  })  : _uidProvider = uidProvider,
+        super(const OrdersState());
 
   Future<void> loadOrders() async {
-    final userId = _session.userId;
+    final userId = _uidProvider?.call() ?? _session.userId ?? _session.token;
     if (userId == null || userId.isEmpty) {
       emit(const OrdersState());
       return;

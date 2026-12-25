@@ -9,6 +9,7 @@ import 'package:ecommerce_app/features/orders/presentation/cubit/orders_cubit.da
 import 'package:ecommerce_app/features/profile/data/repositories_impl/profile_repository_impl.dart';
 import 'package:ecommerce_app/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import 'package:ecommerce_app/l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -77,6 +78,9 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Future<void> _logout() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
     await _session.clearSession();
     if (!mounted) return;
     context.read<CartCubit>().reset();
