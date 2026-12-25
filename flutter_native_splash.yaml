@@ -1,12 +1,18 @@
 flutter_native_splash:
-  # Ios & Android below 12
   android: true
   ios: true
   web: false
 
-  background_image: "assets/images/splash_background.png"
-  image: "assets/images/logo.png"
+  color: "#0C0A09"
+  image: "assets/images/velora_splash_logo.png"
+
+  color_dark: "#0C0A09"
+  image_dark: "assets/images/velora_splash_logo.png"
 
   android_12:
-    color: "#004182"
-    image: "assets/images/splash_android_12.png"
+    color: "#0C0A09"
+    icon_background_color: "#0C0A09"
+    image: "assets/images/velora_splash_android12.png"
+    color_dark: "#0C0A09"
+    icon_background_color_dark: "#0C0A09"
+    image_dark: "assets/images/velora_splash_android12.png"
