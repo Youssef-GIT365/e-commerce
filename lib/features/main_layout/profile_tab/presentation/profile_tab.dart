@@ -1,107 +1,78 @@
 import 'package:ecommerce_app/core/app_di/di_setup.dart';
-import 'package:ecommerce_app/core/cubits/cart_cubit.dart';
-import 'package:ecommerce_app/core/cubits/wishlist_cubit.dart';
 import 'package:ecommerce_app/core/network/api_result.dart';
-import 'package:ecommerce_app/core/repository/store_repository.dart';
-import 'package:ecommerce_app/core/resources/assets_manager.dart';
-import 'package:ecommerce_app/core/resources/color_manager.dart';
-import 'package:ecommerce_app/core/resources/font_manager.dart';
-import 'package:ecommerce_app/core/resources/styles_manager.dart';
-import 'package:ecommerce_app/core/resources/values_manager.dart';
-import 'package:ecommerce_app/core/routes_manager/routes.dart';
-import 'package:ecommerce_app/core/service/session_manager.dart';
-import 'package:ecommerce_app/core/service/snackbar_service.dart';
-import 'package:ecommerce_app/core/widget/custom_elevated_button.dart';
-import 'package:ecommerce_app/core/widget/main_text_field.dart';
+import 'package:ecommerce_app/core/service/secure_session_manager.dart';
+import 'package:ecommerce_app/core/settings/settings_cubit.dart';
+import 'package:ecommerce_app/core/theme/app_theme.dart';
 import 'package:ecommerce_app/core/widget/validators.dart';
+import 'package:ecommerce_app/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:ecommerce_app/features/orders/presentation/cubit/orders_cubit.dart';
+import 'package:ecommerce_app/features/profile/data/repositories_impl/profile_repository_impl.dart';
+import 'package:ecommerce_app/features/wishlist/presentation/cubit/wishlist_cubit.dart';
+import 'package:ecommerce_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
 
   @override
-  ProfileTabState createState() => ProfileTabState();
+  State<ProfileTab> createState() => _ProfileTabState();
 }
 
-class ProfileTabState extends State<ProfileTab> {
+class _ProfileTabState extends State<ProfileTab> {
   final _formKey = GlobalKey<FormState>();
-  final _session = getIt<SessionManager>();
+  final _session = getIt<SecureSessionManager>();
 
-  late final TextEditingController _nameController;
-  late final TextEditingController _emailController;
-  late final TextEditingController _phoneController;
-  late final TextEditingController _addressController;
-
-  bool isFullNameReadOnly = true;
-  bool isEmailReadOnly = true;
-  bool isMobileNumberReadOnly = true;
-  bool isAddressReadOnly = true;
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _emailCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _addressCtrl;
+  bool _editing = false;
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: _session.userName);
-    _emailController = TextEditingController(text: _session.userEmail);
-    _phoneController = TextEditingController(text: _session.userPhone);
-    _addressController = TextEditingController(text: _session.userAddress);
+    _nameCtrl = TextEditingController(text: _session.userName);
+    _emailCtrl = TextEditingController(text: _session.userEmail);
+    _phoneCtrl = TextEditingController(text: _session.userPhone);
+    _addressCtrl = TextEditingController(text: _session.userAddress);
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _addressController.dispose();
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _addressCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _saveChanges() async {
+  Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
 
-    EasyLoading.show();
-    final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
-    final phone = _phoneController.text.trim();
-    final address = _addressController.text.trim();
-
-    await _session.updateUserInfo(
-      name: name,
-      email: email,
-      phone: phone,
-      address: address,
+    final result = await getIt<ProfileRepository>().updateProfile(
+      name: _nameCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
+      phone: _phoneCtrl.text.trim(),
+      address: _addressCtrl.text.trim(),
     );
 
-    if (phone.isNotEmpty) {
-      final result = await getIt<StoreRepository>().updateUserProfile(
-        name: name,
-        email: email,
-        phone: phone,
-      );
-      EasyLoading.dismiss();
-      switch (result) {
-        case SuccessRequest():
-          SnackBarService.showSuccessMessage('Profile updated successfully');
-        case FailureRequest(exception: final ex):
-          SnackBarService.showWarningMessage(
-            ex.message ?? 'Saved locally; server update returned an error',
-          );
-      }
-    } else {
-      EasyLoading.dismiss();
-      SnackBarService.showSuccessMessage('Profile saved');
-    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    final l10n = AppLocalizations.of(context);
 
-    if (mounted) {
-      setState(() {
-        isFullNameReadOnly = true;
-        isEmailReadOnly = true;
-        isMobileNumberReadOnly = true;
-        isAddressReadOnly = true;
-      });
+    switch (result) {
+      case SuccessRequest():
+        setState(() => _editing = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
+      case FailureRequest(exception: final ex):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ex.message ?? 'Update failed')),
+        );
     }
   }
 
@@ -110,210 +81,255 @@ class ProfileTabState extends State<ProfileTab> {
     if (!mounted) return;
     context.read<CartCubit>().reset();
     context.read<WishlistCubit>().reset();
-    SnackBarService.showSuccessMessage('Signed out successfully');
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      Routes.signInRoute,
-      (route) => false,
-    );
+    context.read<OrdersCubit>().reset();
+    context.go('/auth/sign-in');
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasEditableField = !isFullNameReadOnly ||
-        !isEmailReadOnly ||
-        !isMobileNumberReadOnly ||
-        !isAddressReadOnly;
+    final l10n = AppLocalizations.of(context);
+    final velora = context.velora;
+    final scheme = Theme.of(context).colorScheme;
+    final isLoggedIn = _session.isLoggedIn;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppPadding.p20),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SvgPicture.asset(
-                      SvgAssets.routeLogo,
-                      height: AppSize.s40,
-                      colorFilter: ColorFilter.mode(
-                        ColorManager.primary,
-                        BlendMode.srcIn,
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.account,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: velora.border),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    child: Text(
+                      (isLoggedIn && _nameCtrl.text.isNotEmpty)
+                          ? _nameCtrl.text[0].toUpperCase()
+                          : 'G',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isLoggedIn ? _nameCtrl.text : l10n.guestBannerTitle,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isLoggedIn
+                              ? _emailCtrl.text
+                              : l10n.guestBannerSubtitle,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: velora.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!isLoggedIn)
+                    FilledButton(
+                      onPressed: () => context.push('/auth/sign-in'),
+                      child: Text(l10n.signIn),
+                    )
+                  else
                     IconButton(
-                      tooltip: 'Logout',
-                      onPressed: _logout,
+                      onPressed: () => setState(() => _editing = !_editing),
                       icon: Icon(
-                        Icons.logout_rounded,
-                        color: ColorManager.error,
+                        _editing ? Icons.close_rounded : Icons.edit_outlined,
                       ),
+                    ),
+                ],
+              ),
+            ),
+            if (isLoggedIn && _editing) ...[
+              const SizedBox(height: 16),
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _nameCtrl,
+                      validator: AppValidators.validateFullName,
+                      decoration: InputDecoration(labelText: l10n.fullNameLabel),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _emailCtrl,
+                      validator: AppValidators.validateEmail,
+                      decoration: InputDecoration(labelText: l10n.emailLabel),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _phoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? null
+                          : AppValidators.validatePhoneNumber(v),
+                      decoration: InputDecoration(labelText: l10n.phoneLabel),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _addressCtrl,
+                      decoration: InputDecoration(labelText: l10n.addressLabel),
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton(
+                      onPressed: _saving ? null : _saveProfile,
+                      child: _saving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.saveChanges),
                     ),
                   ],
                 ),
-                SizedBox(height: AppSize.s20.h),
-                Text(
-                  'Welcome, ${_nameController.text}',
-                  style: getSemiBoldStyle(
-                    color: ColorManager.primary,
-                    fontSize: FontSize.s18,
-                  ),
-                ),
-                if (_emailController.text.isNotEmpty)
-                  Text(
-                    _emailController.text,
-                    style: getRegularStyle(
-                      color: ColorManager.primary.withValues(alpha: .5),
-                      fontSize: FontSize.s14,
-                    ),
-                  ),
-                SizedBox(height: AppSize.s18.h),
-                BuildTextField(
-                  borderBackgroundColor:
-                      ColorManager.primary.withValues(alpha: .5),
-                  readOnly: isFullNameReadOnly,
-                  backgroundColor: ColorManager.white,
-                  hint: 'Enter your full name',
-                  label: 'Full Name',
-                  controller: _nameController,
-                  labelTextStyle: getMediumStyle(
-                    color: ColorManager.primary,
-                    fontSize: FontSize.s18,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: SvgPicture.asset(SvgAssets.edit),
-                    onPressed: () {
-                      setState(() {
-                        isFullNameReadOnly = !isFullNameReadOnly;
-                      });
-                    },
-                  ),
-                  textInputType: TextInputType.text,
-                  validation: AppValidators.validateFullName,
-                  hintTextStyle: getRegularStyle(color: ColorManager.primary)
-                      .copyWith(fontSize: 16.sp),
-                ),
-                SizedBox(height: AppSize.s18.h),
-                BuildTextField(
-                  borderBackgroundColor:
-                      ColorManager.primary.withValues(alpha: .5),
-                  readOnly: isEmailReadOnly,
-                  backgroundColor: ColorManager.white,
-                  hint: 'Enter your email address',
-                  label: 'E-mail address',
-                  controller: _emailController,
-                  labelTextStyle: getMediumStyle(
-                    color: ColorManager.primary,
-                    fontSize: FontSize.s18,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: SvgPicture.asset(SvgAssets.edit),
-                    onPressed: () {
-                      setState(() {
-                        isEmailReadOnly = !isEmailReadOnly;
-                      });
-                    },
-                  ),
-                  textInputType: TextInputType.emailAddress,
-                  validation: AppValidators.validateEmail,
-                  hintTextStyle: getRegularStyle(color: ColorManager.primary)
-                      .copyWith(fontSize: 16.sp),
-                ),
-                SizedBox(height: AppSize.s18.h),
-                BuildTextField(
-                  controller: _phoneController,
-                  borderBackgroundColor:
-                      ColorManager.primary.withValues(alpha: .5),
-                  readOnly: isMobileNumberReadOnly,
-                  backgroundColor: ColorManager.white,
-                  hint: 'Enter your mobile no.',
-                  label: 'Your mobile number',
-                  labelTextStyle: getMediumStyle(
-                    color: ColorManager.primary,
-                    fontSize: FontSize.s18,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: SvgPicture.asset(SvgAssets.edit),
-                    onPressed: () {
-                      setState(() {
-                        isMobileNumberReadOnly = !isMobileNumberReadOnly;
-                      });
-                    },
-                  ),
-                  textInputType: TextInputType.phone,
-                  validation: (val) => (val == null || val.trim().isEmpty)
-                      ? null
-                      : AppValidators.validatePhoneNumber(val),
-                  hintTextStyle: getRegularStyle(color: ColorManager.primary)
-                      .copyWith(fontSize: 16.sp),
-                ),
-                SizedBox(height: AppSize.s18.h),
-                BuildTextField(
-                  controller: _addressController,
-                  borderBackgroundColor:
-                      ColorManager.primary.withValues(alpha: .5),
-                  readOnly: isAddressReadOnly,
-                  backgroundColor: ColorManager.white,
-                  hint: 'Enter your address',
-                  label: 'Your Address',
-                  labelTextStyle: getMediumStyle(
-                    color: ColorManager.primary,
-                    fontSize: FontSize.s18,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: SvgPicture.asset(SvgAssets.edit),
-                    onPressed: () {
-                      setState(() {
-                        isAddressReadOnly = !isAddressReadOnly;
-                      });
-                    },
-                  ),
-                  textInputType: TextInputType.streetAddress,
-                  validation: AppValidators.validateFullName,
-                  hintTextStyle: getRegularStyle(color: ColorManager.primary)
-                      .copyWith(fontSize: 16.sp),
-                ),
-                SizedBox(height: AppSize.s28.h),
-                if (hasEditableField) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: CustomElevatedButton(
-                      label: 'Save Changes',
-                      onTap: _saveChanges,
-                    ),
-                  ),
-                  SizedBox(height: AppSize.s16.h),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _logout,
-                    icon: Icon(Icons.logout_rounded, color: ColorManager.error),
-                    label: Text(
-                      'Sign Out',
-                      style: getSemiBoldStyle(
-                        color: ColorManager.error,
-                        fontSize: 16.sp,
+              ),
+            ],
+            const SizedBox(height: 18),
+            BlocBuilder<SettingsCubit, SettingsState>(
+              builder: (context, settings) {
+                return Column(
+                  children: [
+                    _MenuTile(
+                      icon: settings.isDark
+                          ? Icons.dark_mode_rounded
+                          : Icons.light_mode_outlined,
+                      title: l10n.appearance,
+                      trailing: Switch(
+                        value: settings.isDark,
+                        activeThumbColor: velora.accent,
+                        onChanged: (_) =>
+                            context.read<SettingsCubit>().toggleTheme(),
                       ),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      side: BorderSide(color: ColorManager.error),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
+                    _MenuTile(
+                      icon: Icons.language_rounded,
+                      title: l10n.language,
+                      trailing: TextButton(
+                        onPressed: () =>
+                            context.read<SettingsCubit>().toggleLocale(),
+                        child: Text(
+                          settings.isArabic ? 'English' : 'العربية',
+                          style: TextStyle(
+                            color: velora.accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                SizedBox(height: 32.h),
-              ],
+                  ],
+                );
+              },
             ),
-          ),
+            _MenuTile(
+              icon: Icons.favorite_border_rounded,
+              title: l10n.wishlist,
+              onTap: () => context.push('/wishlist'),
+            ),
+            _MenuTile(
+              icon: Icons.compare_arrows_rounded,
+              title: l10n.compareProducts,
+              onTap: () => context.push('/compare'),
+            ),
+            _MenuTile(
+              icon: Icons.auto_awesome_rounded,
+              title: l10n.aiConcierge,
+              onTap: () => context.push('/concierge'),
+            ),
+            if (isLoggedIn) ...[
+              _MenuTile(
+                icon: Icons.location_on_outlined,
+                title: l10n.savedAddresses,
+                onTap: () => context.push('/addresses'),
+              ),
+              _MenuTile(
+                icon: Icons.lock_reset_rounded,
+                title: l10n.changePassword,
+                onTap: () => context.push('/auth/change-password'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _logout,
+                icon: Icon(Icons.logout_rounded, color: scheme.error),
+                label: Text(
+                  l10n.signOut,
+                  style: TextStyle(color: scheme.error),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  side: BorderSide(color: scheme.error),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  const _MenuTile({
+    required this.icon,
+    required this.title,
+    this.trailing,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final velora = context.velora;
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: velora.border),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: velora.accent),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        trailing: trailing ??
+            Icon(Icons.chevron_right_rounded, color: velora.textSecondary),
+        onTap: onTap,
       ),
     );
   }

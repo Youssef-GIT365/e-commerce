@@ -1,35 +1,47 @@
 part of 'auth_bloc.dart';
 
-sealed class AuthState extends Equatable {}
+sealed class AuthState extends Equatable {
+  const AuthState();
 
-final class AuthInitial extends AuthState {
-  @override
-  List<Object> get props => [];
-}
-
-final class LoadingState extends AuthState {
   @override
   List<Object?> get props => [];
 }
 
-final class ErrorState extends AuthState {
-  final String errorMessage;
+final class AuthInitial extends AuthState {}
 
-  ErrorState({required this.errorMessage});
+final class AuthLoading extends AuthState {}
 
-  @override
-  List<Object?> get props => [errorMessage];
+final class AuthSuccess extends AuthState {
+  const AuthSuccess();
 }
 
-final class SuccessState extends AuthState {
-  @override
-  List<Object?> get props => [];
-}
-
-final class ForgotPasswordSuccessState extends AuthState {
+final class ForgotPasswordCodeSent extends AuthState {
+  final String email;
   final String message;
 
-  ForgotPasswordSuccessState({required this.message});
+  const ForgotPasswordCodeSent({required this.email, required this.message});
+
+  @override
+  List<Object?> get props => [email, message];
+}
+
+final class OtpVerifiedSuccess extends AuthState {
+  final String email;
+
+  const OtpVerifiedSuccess({required this.email});
+
+  @override
+  List<Object?> get props => [email];
+}
+
+final class PasswordResetSuccess extends AuthState {}
+
+final class PasswordChangedSuccess extends AuthState {}
+
+final class AuthError extends AuthState {
+  final String message;
+
+  const AuthError(this.message);
 
   @override
   List<Object?> get props => [message];

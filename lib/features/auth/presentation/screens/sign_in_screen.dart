@@ -1,19 +1,11 @@
-import 'package:ecommerce_app/core/resources/assets_manager.dart';
-import 'package:ecommerce_app/core/resources/color_manager.dart';
-import 'package:ecommerce_app/core/resources/font_manager.dart';
-import 'package:ecommerce_app/core/resources/styles_manager.dart';
-import 'package:ecommerce_app/core/resources/values_manager.dart';
-import 'package:ecommerce_app/core/routes_manager/routes.dart';
-import 'package:ecommerce_app/core/service/snackbar_service.dart';
-import 'package:ecommerce_app/core/widget/custom_elevated_button.dart';
-import 'package:ecommerce_app/core/widget/main_text_field.dart';
+import 'package:ecommerce_app/core/theme/app_theme.dart';
 import 'package:ecommerce_app/core/widget/validators.dart';
+import 'package:ecommerce_app/core/widget/velora_logo.dart';
 import 'package:ecommerce_app/features/auth/presentation/manager/auth_bloc.dart';
+import 'package:ecommerce_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -24,10 +16,9 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _emailController =
-      TextEditingController(text: "hossambakry200@gmail.com");
-  final TextEditingController _passwordController =
-      TextEditingController(text: "Asdf@123");
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -36,179 +27,141 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _showForgotPasswordDialog(BuildContext screenContext) {
-    final resetEmailController =
-        TextEditingController(text: _emailController.text);
-    final dialogFormKey = GlobalKey<FormState>();
-
-    showDialog(
-      context: screenContext,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          'Reset Password',
-          style: getSemiBoldStyle(
-            color: ColorManager.primary,
-            fontSize: FontSize.s18,
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    context.read<AuthBloc>().add(
+          SignInEvent(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
           ),
-        ),
-        content: Form(
-          key: dialogFormKey,
-          child: TextFormField(
-            controller: resetEmailController,
-            keyboardType: TextInputType.emailAddress,
-            validator: AppValidators.validateEmail,
-            decoration: const InputDecoration(
-              hintText: 'Enter your email address',
-              border: OutlineInputBorder(),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: ColorManager.primary,
-              foregroundColor: ColorManager.white,
-            ),
-            onPressed: () {
-              if (dialogFormKey.currentState!.validate()) {
-                final email = resetEmailController.text.trim();
-                Navigator.pop(dialogContext);
-                screenContext
-                    .read<AuthBloc>()
-                    .add(ForgotPasswordEvent(email: email));
-              }
-            },
-            child: const Text('Send Code'),
-          ),
-        ],
-      ),
-    ).then((_) => resetEmailController.dispose());
+        );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
+    final l10n = AppLocalizations.of(context);
+    final velora = context.velora;
+
+    return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is LoadingState) {
-          EasyLoading.show();
-        } else if (state is SuccessState) {
-          EasyLoading.dismiss();
-          SnackBarService.showSuccessMessage("Login successful!");
-          Navigator.pushNamedAndRemoveUntil(
-              context, Routes.mainRoute, (route) => false);
-        } else if (state is ForgotPasswordSuccessState) {
-          EasyLoading.dismiss();
-          SnackBarService.showSuccessMessage(state.message);
-        } else if (state is ErrorState) {
-          EasyLoading.dismiss();
-          SnackBarService.showErrorMessage(state.errorMessage);
+        if (state is AuthSuccess) {
+          context.go('/');
+        } else if (state is AuthError) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
-      child: Scaffold(
-        backgroundColor: ColorManager.primary,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppPadding.p20),
+      builder: (context, state) {
+        final isLoading = state is AuthLoading;
+
+        return Scaffold(
+          body: SafeArea(
             child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               child: Form(
                 key: _formKey,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: AppSize.s40.h),
-                    Center(child: SvgPicture.asset(SvgAssets.routeLogo)),
-                    SizedBox(height: AppSize.s40.h),
+                    const SizedBox(height: 24),
+                    const Center(child: VeloraLogo(size: 52, showWordmark: true)),
+                    const SizedBox(height: 28),
                     Text(
-                      'Welcome Back To Route',
-                      style: getBoldStyle(color: ColorManager.white)
-                          .copyWith(fontSize: FontSize.s24.sp),
+                      l10n.welcomeBack,
+                      style: Theme.of(context).textTheme.displayMedium,
                     ),
+                    const SizedBox(height: 6),
                     Text(
-                      'Please sign in with your mail',
-                      style: getLightStyle(color: ColorManager.white)
-                          .copyWith(fontSize: FontSize.s16.sp),
-                    ),
-                    SizedBox(height: AppSize.s50.h),
-                    BuildTextField(
-                      controller: _emailController,
-                      backgroundColor: ColorManager.white,
-                      hint: 'enter your email address',
-                      label: 'E-mail address',
-                      textInputType: TextInputType.emailAddress,
-                      validation: AppValidators.validateEmail,
-                    ),
-                    SizedBox(height: AppSize.s28.h),
-                    BuildTextField(
-                      controller: _passwordController,
-                      hint: 'enter your password',
-                      backgroundColor: ColorManager.white,
-                      label: 'Password',
-                      validation: AppValidators.validatePassword,
-                      isObscured: true,
-                      textInputType: TextInputType.text,
-                    ),
-                    SizedBox(height: AppSize.s8.h),
-                    Row(
-                      children: [
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: () => _showForgotPasswordDialog(context),
-                          child: Text(
-                            'Forget password?',
-                            style: getMediumStyle(color: ColorManager.white)
-                                .copyWith(fontSize: FontSize.s18.sp),
+                      l10n.signInSubtitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: velora.textSecondary,
                           ),
-                        ),
-                      ],
                     ),
-                    SizedBox(height: AppSize.s50.h),
-                    Center(
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: CustomElevatedButton(
-                          isStadiumBorder: false,
-                          label: 'Login',
-                          backgroundColor: ColorManager.white,
-                          textStyle: getBoldStyle(
-                              color: ColorManager.primary,
-                              fontSize: AppSize.s18),
-                          onTap: () {
-                            if (_formKey.currentState!.validate()) {
-                              context.read<AuthBloc>().add(
-                                    SignInEvent(
-                                      email: _emailController.text.trim(),
-                                      password: _passwordController.text,
-                                    ),
-                                  );
-                            }
-                          },
+                    const SizedBox(height: 28),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      validator: AppValidators.validateEmail,
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        hintText: l10n.emailHint,
+                        prefixIcon: const Icon(Icons.mail_outline_rounded),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      autofillHints: const [AutofillHints.password],
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      validator: AppValidators.validatePassword,
+                      decoration: InputDecoration(
+                        labelText: l10n.passwordLabel,
+                        hintText: l10n.passwordHint,
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: IconButton(
+                          onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
                         ),
                       ),
                     ),
-                    SizedBox(height: 24.h),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: () => context.push('/auth/forgot-password'),
+                        child: Text(
+                          l10n.forgotPassword,
+                          style: TextStyle(color: velora.accent),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: isLoading ? null : _submit,
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.signIn),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: isLoading ? null : () => context.go('/'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(l10n.continueAsGuest),
+                    ),
+                    const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Don’t have an account?',
-                          style: getSemiBoldStyle(color: ColorManager.white)
-                              .copyWith(fontSize: FontSize.s16.sp),
+                          l10n.dontHaveAccount,
+                          style: TextStyle(color: velora.textSecondary),
                         ),
-                        SizedBox(width: AppSize.s8.w),
-                        GestureDetector(
-                          onTap: () =>
-                              Navigator.pushNamed(context, Routes.signUpRoute),
+                        TextButton(
+                          onPressed: () => context.push('/auth/sign-up'),
                           child: Text(
-                            'Create Account',
-                            style: getBoldStyle(color: ColorManager.white)
-                                .copyWith(
-                              fontSize: FontSize.s16.sp,
-                              decoration: TextDecoration.underline,
-                              decorationColor: ColorManager.white,
+                            l10n.signUp,
+                            style: TextStyle(
+                              color: velora.accent,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -219,8 +172,8 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
