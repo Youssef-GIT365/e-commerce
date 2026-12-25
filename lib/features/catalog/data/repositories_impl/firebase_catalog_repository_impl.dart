@@ -21,8 +21,7 @@ class FirebaseCatalogRepositoryImpl implements CatalogRepository {
 
   Future<void> _ensureSeeded() async {
     if (_seededChecked) return;
-    _seededChecked = true;
-    await _seeder.seedIfEmpty();
+    _seededChecked = await _seeder.seedIfEmpty();
   }
 
   @override

@@ -5,10 +5,10 @@ class FirestoreSeeder {
 
   FirestoreSeeder(this._firestore);
 
-  Future<void> seedIfEmpty() async {
+  Future<bool> seedIfEmpty() async {
     try {
       final existing = await _firestore.collection('products').limit(1).get();
-      if (existing.docs.isNotEmpty) return;
+      if (existing.docs.isNotEmpty) return true;
 
       final batch = _firestore.batch();
 
@@ -41,8 +41,10 @@ class FirestoreSeeder {
       }
 
       await batch.commit();
+      return true;
     } catch (_) {
-      // Seeding is best-effort (e.g. if offline or rules disallow write).
+      // Seeding is best-effort (e.g. guest user before sign-in).
+      return false;
     }
   }
 
