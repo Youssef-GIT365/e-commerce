@@ -26,7 +26,15 @@ class EndPoints {
 
   // Orders
   static String cashOrder(String cartId) => "/api/v1/orders/$cartId";
+  static String checkoutSession(String cartId) =>
+      "/api/v1/orders/checkout-session/$cartId";
+  static String userOrders(String userId) => "/api/v1/orders/user/$userId";
+
+  // Addresses
+  static const String addresses = "/api/v1/addresses";
+  static String addressById(String id) => "/api/v1/addresses/$id";
 
   // User
   static const String updateMe = "/api/v1/users/updateMe/";
+  static const String changeMyPassword = "/api/v1/users/changeMyPassword";
 }

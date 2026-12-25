@@ -2,24 +2,41 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_app/core/network/api_constants.dart';
 import 'package:ecommerce_app/core/network/api_interface.dart';
 import 'package:ecommerce_app/core/network/api_logs_interceptors.dart';
-import 'package:ecommerce_app/core/service/session_manager.dart';
+import 'package:ecommerce_app/core/service/secure_session_manager.dart';
 
 class DioApiClient implements ApiInterface {
-  final SessionManager _sessionManager;
-  final Dio _dio = Dio(
-    BaseOptions(
-      baseUrl: ApiConstants.baseURL,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 20),
-      sendTimeout: const Duration(seconds: 15),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-    ),
-  );
+  final String? Function() _tokenProvider;
+  final Future<void> Function()? _onUnauthorized;
+  final Dio _dio;
+  bool _handlingUnauthorized = false;
 
-  DioApiClient(this._sessionManager) {
+  static Dio _createDefaultDio() => Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseURL,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 20),
+          sendTimeout: const Duration(seconds: 15),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+  DioApiClient.secure(SecureSessionManager sessionManager, {Dio? dio})
+      : _tokenProvider = (() => sessionManager.token),
+        _onUnauthorized = sessionManager.handleUnauthorized,
+        _dio = dio ?? _createDefaultDio() {
+    _setupInterceptors();
+  }
+
+  DioApiClient.custom({
+    required String? Function() tokenProvider,
+    Future<void> Function()? onUnauthorized,
+    Dio? dio,
+  })  : _tokenProvider = tokenProvider,
+        _onUnauthorized = onUnauthorized,
+        _dio = dio ?? _createDefaultDio() {
     _setupInterceptors();
   }
 
@@ -27,7 +44,7 @@ class DioApiClient implements ApiInterface {
     _dio.interceptors.addAll([
       InterceptorsWrapper(
         onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
-          final token = _sessionManager.token;
+          final token = _tokenProvider();
           if (token != null && token.isNotEmpty) {
             options.headers['token'] = token;
           }
@@ -36,7 +53,22 @@ class DioApiClient implements ApiInterface {
         onResponse: (Response response, ResponseInterceptorHandler handler) {
           return handler.next(response);
         },
-        onError: (DioException error, ErrorInterceptorHandler handler) {
+        onError: (DioException error, ErrorInterceptorHandler handler) async {
+          final statusCode = error.response?.statusCode;
+          final sentToken = error.requestOptions.headers['token'];
+          final hadToken = sentToken is String && sentToken.isNotEmpty;
+
+          if (statusCode == 401 &&
+              hadToken &&
+              _onUnauthorized != null &&
+              !_handlingUnauthorized) {
+            _handlingUnauthorized = true;
+            try {
+              await _onUnauthorized.call();
+            } finally {
+              _handlingUnauthorized = false;
+            }
+          }
           return handler.next(error);
         },
       ),

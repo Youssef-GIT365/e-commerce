@@ -36,6 +36,9 @@ migrate_working_dir/
 # Symbolication related
 app.*.symbols
 
+# Local AI agent skills
+.agents/
+
 # Obfuscation related
 app.*.map.json
 
