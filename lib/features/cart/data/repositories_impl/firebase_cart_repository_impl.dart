@@ -57,7 +57,7 @@ class FirebaseCartRepositoryImpl implements CartRepository {
 
     return CartModel(
       cartId: uid,
-      numOfCartItems: items.fold<int>(0, (sum, i) => sum + i.count),
+      numOfCartItems: items.fold<int>(0, (totalCount, i) => totalCount + i.count),
       totalCartPrice: total,
       products: items,
     );
