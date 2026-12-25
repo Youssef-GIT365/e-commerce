@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velora — UI/UX Design System & Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Cormorant:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F2F0EC;
+      --bg-studio-bar: rgba(250, 250, 249, 0.86);
+      --primary: #1C1917;
+      --on-primary: #FFFFFF;
+      --secondary: #44403C;
+      --accent: #A16207;
+      --accent-soft: rgba(161, 98, 7, 0.12);
+      --on-accent: #FFFFFF;
+      --app-bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --surface-variant: #F5F5F4;
+      --text-primary: #0C0A09;
+      --text-secondary: #57534E;
+      --border: #E7E5E4;
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-border: rgba(28, 25, 23, 0.08);
+      --success: #15803D;
+      --success-soft: rgba(21, 128, 61, 0.12);
+      --error: #DC2626;
+      --error-soft: rgba(220, 38, 38, 0.11);
+      --warning: #B45309;
+      --warning-soft: rgba(180, 83, 9, 0.12);
+      --shadow-sm: 0 2px 10px rgba(12, 10, 9, 0.05);
+      --shadow-md: 0 12px 32px rgba(12, 10, 9, 0.09);
+      --shadow-phone: 0 30px 80px rgba(12, 10, 9, 0.22), 0 0 0 1px rgba(12, 10, 9, 0.08);
+      --font-display: 'Cormorant', Georgia, serif;
+      --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #090807;
+      --bg-studio-bar: rgba(23, 20, 18, 0.86);
+      --primary: #FAFAF9;
+      --on-primary: #0C0A09;
+      --secondary: #A8A29E;
+      --accent: #D4A017;
+      --accent-soft: rgba(212, 160, 23, 0.16);
+      --on-accent: #0C0A09;
+      --app-bg: #0C0A09;
+      --surface: #171412;
+      --surface-variant: #24201D;
+      --text-primary: #FAFAF9;
+      --text-secondary: #A8A29E;
+      --border: #2E2925;
+      --glass-bg: rgba(23, 20, 18, 0.82);
+      --glass-border: rgba(250, 250, 249, 0.10);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --error: #EF4444;
+      --error-soft: rgba(239, 68, 68, 0.14);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-phone: 0 32px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    [dir="rtl"] {
+      --font-display: 'Cairo', sans-serif;
+      --font-body: 'Cairo', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 220ms ease, color 220ms ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input { font-family: inherit; color: inherit; }
+
+    /* Studio Top Bar */
+    .studio-header {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-studio-bar);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .studio-brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary); color: var(--on-primary);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .studio-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: 0.06em; line-height: 1; }
+    .studio-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; font-weight: 500; }
+
+    .studio-tabs {
+      display: flex; background: var(--surface-variant); padding: 4px; border-radius: 999px;
+      border: 1px solid var(--border); gap: 4px;
+    }
+    .studio-tab {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); transition: all 180ms ease;
+    }
+    .studio-tab.active {
+      background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-sm);
+    }
+
+    .studio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-primary);
+      transition: all 160ms ease;
+    }
+    .pill-btn:hover { border-color: var(--accent); }
+    .pill-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+    /* Layout Container */
+    .studio-main { max-width: 1400px; margin: 0 auto; padding: 28px 20px 64px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Prototype Workspace */
+    .proto-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(360px, 410px) 320px;
+      gap: 28px;
+      align-items: start;
+      justify-content: center;
+    }
+    @media (max-width: 1160px) {
+      .proto-grid { grid-template-columns: 260px 1fr; }
+      .proto-inspector { grid-column: 1 / -1; }
+    }
+    @media (max-width: 780px) {
+      .proto-grid { grid-template-columns: 1fr; justify-items: center; }
+      .screen-rail, .proto-inspector { width: 100%; max-width: 420px; }
+    }
+
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .panel-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text-secondary); font-weight: 700; margin-bottom: 12px;
+    }
+
+    .screen-nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .screen-nav-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      color: var(--text-secondary); transition: all 150ms ease; text-align: start;
+    }
+    .screen-nav-btn:hover { background: var(--surface-variant); color: var(--text-primary); }
+    .screen-nav-btn.active {
+      background: var(--primary); color: var(--on-primary);
+    }
+    .screen-nav-left { display: flex; align-items: center; gap: 10px; }
+    .tag-new {
+      font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); letter-spacing: 0.04em;
+    }
+    .screen-nav-btn.active .tag-new { background: rgba(255,255,255,0.2); color: var(--on-primary); }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 393px; max-width: 100%; height: 816px;
+      border-radius: 48px; padding: 11px;
+      background: linear-gradient(145deg, #2b2724, #141210);
+      box-shadow: var(--shadow-phone);
+      position: relative;
+      margin: 0 auto;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; border-radius: 38px;
+      background: var(--app-bg); color: var(--text-primary);
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      transition: background 220ms ease, color 220ms ease;
+    }
+    .status-bar {
+      height: 44px; padding: 12px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; flex-shrink: 0; position: relative; z-index: 20;
+    }
+    .dynamic-island {
+      width: 104px; height: 26px; background: #000; border-radius: 999px;
+      position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+    }
+    .offline-banner {
+      display: none; align-items: center; justify-content: center; gap: 6px;
+      background: var(--warning); color: #fff; font-size: 11px; font-weight: 600;
+      padding: 6px 12px; flex-shrink: 0;
+    }
+    .offline-banner.visible { display: flex; }
+
+    .app-viewport {
+      flex: 1; overflow-y: auto; overflow-x: hidden; position: relative;
+      padding-bottom: 92px;
+      scrollbar-width: none;
+    }
+    .app-viewport::-webkit-scrollbar { display: none; }
+
+    /* Liquid Glass Floating Bottom Nav */
+    .floating-nav {
+      position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 30;
+      height: 64px; border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: space-around;
+      padding: 0 8px;
+    }
+    .floating-nav.hidden { display: none; }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; min-width: 54px; height: 48px; border-radius: 20px;
+      color: var(--text-secondary); font-size: 10px; font-weight: 600;
+      transition: all 180ms ease; position: relative;
+    }
+    .nav-item.active {
+      background: var(--primary); color: var(--on-primary); padding: 0 14px;
+    }
+
+    /* App Shared UI */
+    .app-pad { padding: 12px 16px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-center { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center; position: relative; flex-shrink: 0;
+      transition: transform 120ms ease, border-color 150ms ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .badge-dot {
+      position: absolute; top: -4px; inset-inline-end: -4px;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 10px; font-weight: 700; display: grid; place-items: center;
+      border: 2px solid var(--app-bg);
+    }
+
+    .search-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 0 12px; height: 46px;
+      margin: 12px 16px;
+    }
+    .search-bar input {
+      border: none; outline: none; background: transparent; width: 100%;
+      font-size: 13px; font-weight: 500;
+    }
+    .search-bar input::placeholder { color: var(--text-secondary); }
+
+    .hero-card {
+      margin: 4px 16px 16px; border-radius: 22px; overflow: hidden;
+      background: linear-gradient(135deg, #1C1917 0%, #2E261F 55%, #5C3D12 100%);
+      color: #FAFAF9; padding: 20px; position: relative; min-height: 168px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+      background: rgba(255,255,255,0.14); backdrop-filter: blur(8px);
+      padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .hero-title {
+      font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.08;
+      margin: 10px 0 6px; max-width: 230px;
+    }
+    .hero-sub { font-size: 11px; color: rgba(250,250,249,0.78); max-width: 220px; }
+    .hero-cta {
+      margin-top: 12px; width: fit-content;
+      background: #D4A017; color: #0C0A09;
+      padding: 8px 16px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hero-orb {
+      position: absolute; inset-inline-end: -18px; bottom: -22px;
+      width: 145px; height: 145px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,160,23,0.45), transparent 70%);
+      pointer-events: none;
+    }
+
+    .section-head {
+      padding: 6px 16px 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .section-head h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+    .see-all { font-size: 12px; font-weight: 600; color: var(--accent); }
+
+    .chips-row {
+      display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 14px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cat-chip.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+    /* Product Cards */
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 16px; }
+    .product-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .product-card:hover { border-color: var(--accent); }
+    .prod-thumb {
+      height: 136px; background: var(--surface-variant); position: relative;
+      display: grid; place-items: center; overflow: hidden; cursor: pointer;
+    }
+    .discount-tag {
+      position: absolute; top: 8px; inset-inline-start: 8px;
+      background: var(--error); color: #fff; font-size: 10px; font-weight: 700;
+      padding: 3px 7px; border-radius: 999px;
+    }
+    .fav-btn {
+      position: absolute; top: 8px; inset-inline-end: 8px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--glass-bg); backdrop-filter: blur(8px);
+      display: grid; place-items: center; border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+    .fav-btn.active { color: var(--error); }
+    .compare-pill {
+      position: absolute; bottom: 8px; inset-inline-start: 8px;
+      font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      color: var(--text-primary); backdrop-filter: blur(8px);
+    }
+    .compare-pill.selected { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+    .prod-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .prod-brand { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .prod-name { font-size: 12px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .prod-meta { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); }
+    .prod-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+    .price-now { font-size: 13px; font-weight: 700; }
+    .price-old { font-size: 10px; color: var(--text-secondary); text-decoration: line-through; display: block; }
+    .add-mini {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--primary); color: var(--on-primary);
+      display: grid; place-items: center;
+    }
+
+    /* Buttons & Inputs */
+    .btn-primary {
+      width: 100%; height: 48px; border-radius: 14px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gold {
+      width: 100%; height: 48px; border-radius: 14px;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-outline {
+      width: 100%; height: 44px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
+      font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    /* Shimmer Skeleton */
+    .shimmer-box {
+      background: linear-gradient(90deg, var(--surface-variant) 25%, var(--border) 50%, var(--surface-variant) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+      border-radius: 12px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Bottom Sheet inside Phone */
+    .sheet-overlay {
+      position: absolute; inset: 0; z-index: 40;
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px);
+      display: none; align-items: flex-end;
+    }
+    .sheet-overlay.open { display: flex; }
+    .sheet-body {
+      width: 100%; background: var(--surface); border-radius: 26px 26px 0 0;
+      padding: 12px 18px 24px; border-top: 1px solid var(--border);
+      max-height: 78%; overflow-y: auto;
+    }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 14px; }
+
+    /* Toast inside Phone */
+    .app-toast {
+      position: absolute; top: 54px; left: 16px; right: 16px; z-index: 50;
+      background: var(--primary); color: var(--on-primary);
+      padding: 11px 14px; border-radius: 14px; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-md); opacity: 0; transform: translateY(-10px);
+      pointer-events: none; transition: all 200ms ease;
+    }
+    .app-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    /* Gallery View */
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 22px;
+    }
+    .mini-phone {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 26px;
+      overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+      cursor: pointer; transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .mini-phone:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .mini-phone-bar {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700;
+    }
+    .mini-phone-body { padding: 14px; background: var(--app-bg); flex: 1; }
+
+    /* Design System Spec View */
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface);
+    }
+    .swatch-color { height: 56px; }
+    .swatch-info { padding: 8px 10px; font-size: 11px; }
+    .swatch-name { font-weight: 700; }
+    .swatch-hex { color: var(--text-secondary); font-family: monospace; font-size: 10px; }
+
+    /* Specific Screens Styling */
+    .free-ship-box {
+      margin: 8px 16px 12px; padding: 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .progress-track { height: 6px; border-radius: 999px; background: var(--surface-variant); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 250ms ease; }
+    .progress-fill.done { background: var(--success); }
+
+    .cart-row {
+      display: flex; gap: 12px; padding: 11px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .cart-img { width: 72px; height: 72px; border-radius: 12px; background: var(--surface-variant); display: grid; place-items: center; flex-shrink: 0; }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surface-variant); border-radius: 999px; padding: 4px 8px;
+      font-size: 12px; font-weight: 700;
+    }
+    .stepper button { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+
+    .option-card {
+      padding: 13px; border-radius: 16px; border: 1.5px solid var(--border);
+      background: var(--surface); margin-bottom: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .option-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .radio-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .option-card.selected .radio-dot { border-color: var(--accent); }
+    .option-card.selected .radio-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    .status-pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .status-delivered { background: var(--success-soft); color: var(--success); }
+    .status-transit { background: var(--accent-soft); color: var(--accent); }
+
+    .chat-bubble {
+      padding: 11px 13px; border-radius: 16px; font-size: 12px; line-height: 1.5; max-width: 88%; margin-bottom: 10px;
+    }
+    .chat-user { background: var(--primary); color: var(--on-primary); margin-inline-start: auto; border-end-end-radius: 4px; }
+    .chat-ai { background: var(--surface); border: 1px solid var(--border); border-end-start-radius: 4px; }
+
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin: 18px 0; }
+    .otp-box {
+      width: 44px; height: 52px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--surface); display: grid; place-items: center; font-size: 18px; font-weight: 700;
+    }
+    .otp-box.filled { border-color: var(--accent); }
+
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .compare-table th, .compare-table td {
+      padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center;
+    }
+    .compare-table th:first-child, .compare-table td:first-child {
+      text-align: start; color: var(--text-secondary); font-weight: 600; width: 28%;
+    }
+    .win-badge {
+      display: inline-block; padding: 2px 6px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success); font-size: 9px; font-weight: 700;
+    }
+
+    .inspector-item {
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-variant);
+      margin-bottom: 8px; font-size: 12px; line-height: 1.45;
+    }
+    .inspector-item strong { display: block; font-size: 12px; margin-bottom: 2px; color: var(--text-primary); }
+    .inspector-item span { color: var(--text-secondary); font-size: 11px; }
+
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+    }
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .field-input {
+      width: 100%; height: 46px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--surface); padding: 0 13px; font-size: 13px; outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+
+    body.capture-mode .studio-header,
+    body.capture-mode .screen-rail,
+    body.capture-mode .proto-inspector { display: none !important; }
+    body.capture-mode .studio-main { padding: 24px 0 !important; }
+    body.capture-mode .proto-grid { display: flex !important; justify-content: center !important; }
+
+    /* Custom studio product graphics */
+    .art-svg { width: 82px; height: 82px; }
+  </style>
+</head>
+<body>
+
+  <!-- STUDIO CONTROL HEADER -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 5L12 20L20 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 5L12 10L14.5 5" stroke="#D4A017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="studio-title" data-i18n="brand">VELORA</div>
+        <div class="studio-sub" data-i18n="studioSub">UI/UX Pro Max Design System • Interactive Flutter Preview</div>
+      </div>
+    </div>
+
+    <nav class="studio-tabs" aria-label="Studio Views">
+      <button class="studio-tab active" data-view="prototype" data-i18n="tabProto">Interactive Prototype</button>
+      <button class="studio-tab" data-view="gallery" data-i18n="tabGallery">All Screens (10)</button>
+      <button class="studio-tab" data-view="system" data-i18n="tabSystem">Design System</button>
+    </nav>
+
+    <div class="studio-controls">
+      <button class="pill-btn" id="btnTheme" title="Toggle Light/Dark Mode">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+      <button class="pill-btn" id="btnLang" title="Switch English LTR / Arabic RTL">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="langLabel">العربية (RTL)</span>
+      </button>
+      <button class="pill-btn" id="btnShimmer">
+        <span data-i18n="simShimmer">Shimmer</span>
+      </button>
+      <button class="pill-btn" id="btnOffline">
+        <span data-i18n="simOffline">Offline</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+
+    <!-- VIEW 1: INTERACTIVE PROTOTYPE -->
+    <section class="view-section active" id="view-prototype">
+      <div class="proto-grid">
+
+        <!-- Left Screen Switcher -->
+        <aside class="panel-card screen-rail">
+          <div class="panel-title" data-i18n="screensHeading">App Screens (Clickable)</div>
+          <div class="screen-nav-list" id="screenNavList"></div>
+        </aside>
+
+        <!-- Center iPhone Frame -->
+        <div class="phone-frame">
+          <div class="phone-screen" id="phoneScreen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="dynamic-island"></div>
+              <div class="row-center" style="gap:5px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-6.36-5.64a9 9 0 0 1 12.72 0l-1.42 1.42a7 7 0 0 0-9.88 0l-1.42-1.42zm-2.83-2.83a13 13 0 0 1 18.38 0l-1.41 1.41a11 11 0 0 0-15.56 0l-1.41-1.41z"/></svg>
+                <svg width="18" height="14" viewBox="0 0 28 14" fill="none"><rect x="1" y="1.5" width="22" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4" width="16" height="6" rx="1.5" fill="currentColor"/><path d="M25 5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="offline-banner" id="offlineBanner">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+              <span data-i18n="offlineMsg">Offline Mode — Showing cached catalog</span>
+            </div>
+
+            <div class="app-toast" id="appToast">
+              <span id="toastText">Added to cart</span>
+              <button id="toastAction" style="color:var(--accent);font-weight:700;font-size:11px;display:none">UNDO</button>
+            </div>
+
+            <!-- Dynamic Screen Viewport -->
+            <div class="app-viewport" id="appViewport"></div>
+
+            <!-- Filter Bottom Sheet -->
+            <div class="sheet-overlay" id="filterSheet">
+              <div class="sheet-body">
+                <div class="sheet-handle"></div>
+                <div class="row-between" style="margin-bottom:14px">
+                  <strong style="font-size:16px" data-i18n="filterTitle">Filter & Sort</strong>
+                  <button onclick="closeFilterSheet()" style="color:var(--text-secondary);font-size:12px;font-weight:600" data-i18n="close">Close</button>
+                </div>
+                <div class="field-group">
+                  <div class="field-label" data-i18n="sortBy">Sort By</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px" id="sortChips"></div>
+                </div>
+                <div class="field-group">
+                  <div class="field-label"><span data-i18n="maxPrice">Max Price</span>: <strong id="priceVal">15,000 EGP</strong></div>
+                  <input type="range" min="1000" max="20000" step="500" value="15000" style="width:100%;accent-color:var(--accent)" oninput="updatePriceFilter(this.value)" />
+                </div>
+                <div class="field-group">
+                  <div class="field-label" data-i18n="brandLabel">Brand</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <span class="cat-chip active">All</span>
+                    <span class="cat-chip">Apple</span>
+                    <span class="cat-chip">Nike</span>
+                    <span class="cat-chip">Sony</span>
+                    <span class="cat-chip">Zara</span>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px">
+                  <button class="btn-outline" onclick="resetFilters()" data-i18n="reset">Reset</button>
+                  <button class="btn-primary" onclick="applyFilters()" data-i18n="applyFilters">Apply Filters</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Liquid Glass Floating Bottom Navigation -->
+            <nav class="floating-nav" id="floatingNav" aria-label="Bottom Navigation"></nav>
+          </div>
+        </div>
+
+        <!-- Right UX Decisions Inspector -->
+        <aside class="panel-card proto-inspector">
+          <div class="panel-title" data-i18n="uxNotesHeading">UX & Engineering Highlights</div>
+          <div id="inspectorNotes"></div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <div class="panel-title" data-i18n="quickDemoHeading">Interactive Controls</div>
+            <p style="font-size:11px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px" data-i18n="quickDemoDesc">
+              Tap products, hearts, Add to Cart, Compare pills, or toggle Dark Mode / Arabic RTL above to preview how the Flutter app will behave.
+            </p>
+            <button class="btn-outline" onclick="toggleGuestMode()" id="btnGuestToggle">Switch to Guest Mode</button>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: ALL SCREENS GALLERY -->
+    <section class="view-section" id="view-gallery">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- VIEW 3: DESIGN SYSTEM SPEC -->
+    <section class="view-section" id="view-system">
+      <div class="spec-grid">
+
+        <div class="panel-card">
+          <div class="panel-title">Brand Identity & Rebrand</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:var(--app-bg);border:1px solid var(--border);margin-bottom:14px">
+            <div class="brand-mark" style="width:56px;height:56px;border-radius:16px">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M4 5L12 20L20 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9.5 5L12 10L14.5 5" stroke="#D4A017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:0.08em">VELORA</div>
+              <div style="font-size:12px;color:var(--text-secondary)">Refined Commerce • EN & العربية</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">
+            Replaces the generic Route Academy blue template with a high-craft Obsidian, Alabaster, and Burnished Gold visual system using Liquid Glass navigation and full Light/Dark semantic tokens.
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Typography Pairing (EN + AR)</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:12px;border-radius:12px;background:var(--app-bg);border:1px solid var(--border)">
+              <div style="font-size:10px;color:var(--accent);font-weight:700">DISPLAY — CORMORANT 700</div>
+              <div style="font-family:'Cormorant',serif;font-size:28px;font-weight:700">Curated Essentials</div>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--app-bg);border:1px solid var(--border)">
+              <div style="font-size:10px;color:var(--accent);font-weight:700">UI BODY — MONTSERRAT 500/700</div>
+              <div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:500">EGP 4,299 • Free Express Delivery • 4.9 (128)</div>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--app-bg);border:1px solid var(--border);direction:rtl">
+              <div style="font-size:10px;color:var(--accent);font-weight:700">ARABIC RTL — CAIRO 600/700</div>
+              <div style="font-family:'Cairo',sans-serif;font-size:16px;font-weight:700">تسوق أحدث المنتجات المختارة بعناية</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="grid-column:1 / -1">
+          <div class="panel-title">Semantic Color Tokens (Live Theme Synced — Toggle Dark/Light Above)</div>
+          <div class="swatch-grid">
+            <div class="swatch"><div class="swatch-color" style="background:var(--primary)"></div><div class="swatch-info"><div class="swatch-name">Primary</div><div class="swatch-hex">#1C1917 / #FAFAF9</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--accent)"></div><div class="swatch-info"><div class="swatch-name">Gold Accent</div><div class="swatch-hex">#A16207 / #D4A017</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--app-bg)"></div><div class="swatch-info"><div class="swatch-name">Background</div><div class="swatch-hex">#FAFAF9 / #0C0A09</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--surface)"></div><div class="swatch-info"><div class="swatch-name">Surface Card</div><div class="swatch-hex">#FFFFFF / #171412</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--surface-variant)"></div><div class="swatch-info"><div class="swatch-name">Surface Variant</div><div class="swatch-hex">#F5F5F4 / #24201D</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--text-primary)"></div><div class="swatch-info"><div class="swatch-name">Text Primary</div><div class="swatch-hex">#0C0A09 / #FAFAF9</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--text-secondary)"></div><div class="swatch-info"><div class="swatch-name">Text Secondary</div><div class="swatch-hex">#57534E / #A8A29E</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--success)"></div><div class="swatch-info"><div class="swatch-name">Success</div><div class="swatch-hex">#15803D / #22C55E</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--error)"></div><div class="swatch-info"><div class="swatch-name">Error</div><div class="swatch-hex">#DC2626 / #EF4444</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:var(--warning)"></div><div class="swatch-info"><div class="swatch-name">Warning</div><div class="swatch-hex">#B45309 / #F59E0B</div></div></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Buttons & Interactive States</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-primary">Primary Action CTA (48dp)</button>
+            <button class="btn-gold">Gold Highlight CTA (Checkout)</button>
+            <button class="btn-outline">Secondary Outlined Button</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Shimmer Skeleton & Free Shipping Bar</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+            <div style="padding:10px;border:1px solid var(--border);border-radius:14px">
+              <div class="shimmer-box" style="height:70px;margin-bottom:8px"></div>
+              <div class="shimmer-box" style="height:12px;width:80%;margin-bottom:6px"></div>
+              <div class="shimmer-box" style="height:10px;width:50%"></div>
+            </div>
+            <div style="padding:10px;border:1px solid var(--border);border-radius:14px">
+              <div class="shimmer-box" style="height:70px;margin-bottom:8px"></div>
+              <div class="shimmer-box" style="height:12px;width:75%;margin-bottom:6px"></div>
+              <div class="shimmer-box" style="height:10px;width:45%"></div>
+            </div>
+          </div>
+          <div class="free-ship-box" style="margin:0">
+            <div class="row-between" style="font-size:11px;font-weight:600">
+              <span>Add EGP 250 more for Free Express Shipping</span>
+              <span style="color:var(--accent)">82%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:82%"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------- STATE ----------
+    const state = {
+      screen: 'home',
+      lang: 'en',
+      theme: 'light',
+      shimmer: false,
+      offline: false,
+      isGuest: false,
+      selectedProductId: 'p1',
+      selectedCategory: 'All',
+      selectedSort: 'popular',
+      maxPrice: 15000,
+      paymentMethod: 'stripe',
+      selectedAddress: 'addr1',
+      wishlist: new Set(['p1', 'p3']),
+      compareIds: new Set(['p1', 'p2']),
+      cart: [
+        { id: 'p1', qty: 1 },
+        { id: 'p3', qty: 1 }
+      ],
+      selectedSize: '42',
+      selectedColor: '#1C1917',
+      detailQty: 1,
+      activeCatIdx: 0,
+      chatMessages: []
+    };
+
+    const PRODUCTS = [
+      {
+        id: 'p1', brand: 'SONY', category: 'Electronics',
+        en: { name: 'WH-1000XM5 Studio Wireless Headphones', desc: 'Industry-leading active noise cancellation, 30-hour battery life, crystal-clear hands-free calls, and ultra-light comfort.' },
+        ar: { name: 'سماعة سوني WH-1000XM5 اللاسلكية', desc: 'عزل ضوضاء رائد في فئته، بطارية تدوم 30 ساعة، مكالمات فائقة الوضوح وتصميم مريح للغاية.' },
+        price: 12490, oldPrice: 14990, rating: 4.9, reviews: 312, stock: 14, hasSizes: false,
+        colors: ['#1C1917', '#D6D3D1', '#1E3A5F'], art: 'headphones'
+      },
+      {
+        id: 'p2', brand: 'APPLE', category: 'Electronics',
+        en: { name: 'Watch Series 9 Titanium Edition', desc: 'Always-On Retina LTPO display, S9 SiP dual-core chip, precision health tracking, and fast magnetic charging.' },
+        ar: { name: 'ساعة أبل سيريس 9 إصدار التيتانيوم', desc: 'شاشة ريتينا دائمة التشغيل، معالج S9، تتبع صحي دقيق وشحن مغناطيسي سريع.' },
+        price: 14800, oldPrice: 16500, rating: 4.8, reviews: 184, stock: 8, hasSizes: false,
+        colors: ['#1C1917', '#A16207', '#78716C'], art: 'watch'
+      },
+      {
+        id: 'p3', brand: 'NIKE', category: 'Fashion',
+        en: { name: 'Air Pegasus Obsidian Runner', desc: 'Responsive Zoom Air cushioning with breathable engineered mesh built for daily street comfort and performance.' },
+        ar: { name: 'حذاء نايكي إير بيجاسوس أوبسيديان', desc: 'توسيد Zoom Air سريع الاستجابة مع خامة شبكية مسامية للراحة اليومية والأداء العالي.' },
+        price: 4290, oldPrice: 5200, rating: 4.7, reviews: 246, stock: 22, hasSizes: true,
+        colors: ['#1C1917', '#57534E', '#A16207'], art: 'sneaker'
+      },
+      {
+        id: 'p4', brand: 'VELORA', category: 'Accessories',
+        en: { name: 'Artisan Full-Grain Leather Weekender', desc: 'Hand-finished Italian full-grain leather with solid brass hardware and padded 16-inch laptop compartment.' },
+        ar: { name: 'حقيبة جلد طبيعي فاخرة للسفر', desc: 'جلد إيطالي طبيعي مصنوع يدوياً مع إكسسوارات نحاسية ومكان مبطن للابتوب 16 بوصة.' },
+        price: 3650, oldPrice: null, rating: 4.9, reviews: 97, stock: 5, hasSizes: false,
+        colors: ['#451A03', '#1C1917'], art: 'bag'
+      }
+    ];
+
+    const CATEGORIES = [
+      { en: 'Electronics', ar: 'إلكترونيات', subs: { en: ['Headphones', 'Smartwatches', 'Laptops', 'Audio'], ar: ['سماعات', 'ساعات ذكية', 'لابتوب', 'صوتيات'] } },
+      { en: 'Fashion', ar: 'أزياء', subs: { en: ['Sneakers', 'Outerwear', 'Essentials', 'Activewear'], ar: ['أحذية رياضية', 'جاكيتات', 'ملابس يومية', 'رياضي'] } },
+      { en: 'Accessories', ar: 'إكسسوارات', subs: { en: ['Leather Bags', 'Eyewear', 'Wallets', 'Watches'], ar: ['حقائب جلد', 'نظارات', 'محافظ', 'ساعات'] } },
+      { en: 'Home & Living', ar: 'المنزل', subs: { en: ['Lighting', 'Minimal Decor', 'Coffee Gear', 'Textiles'], ar: ['إضاءة', 'ديكور عصري', 'أدوات قهوة', 'منسوجات'] } }
+    ];
+
+    const I18N = {
+      en: {
+        brand: 'VELORA',
+        studioSub: 'UI/UX Pro Max Design System • Interactive Flutter Preview',
+        tabProto: 'Interactive Prototype', tabGallery: 'All Screens (10)', tabSystem: 'Design System',
+        simShimmer: 'Shimmer', simOffline: 'Offline',
+        screensHeading: 'App Screens (Clickable)',
+        uxNotesHeading: 'UX & Engineering Highlights',
+        quickDemoHeading: 'Interactive Controls',
+        quickDemoDesc: 'Tap products, hearts, Add to Cart, Compare pills, or toggle Dark Mode / Arabic RTL above to preview the Flutter experience.',
+        offlineMsg: 'Offline Mode — Showing cached catalog',
+        filterTitle: 'Filter & Sort', close: 'Close', sortBy: 'Sort By', maxPrice: 'Max Price',
+        brandLabel: 'Brand', reset: 'Reset', applyFilters: 'Apply Filters',
+        currency: 'EGP',
+        searchPlaceholder: 'Search products, brands...',
+        heroBadge: 'NEW SEASON 2026', heroTitle: 'Quiet Luxury, Delivered Today.',
+        heroSub: 'Curated tech & lifestyle essentials with express Cairo delivery.',
+        heroCta: 'Explore Collection',
+        categories: 'Categories', seeAll: 'See all', curated: 'Curated For You',
+        recentlyViewed: 'Recently Viewed', compare: 'Compare',
+        navHome: 'Home', navCats: 'Explore', navWish: 'Saved', navOrders: 'Orders', navProfile: 'Profile',
+        inStock: 'In Stock', addToCart: 'Add to Cart', totalPrice: 'Total Price',
+        similar: 'Similar Products', description: 'Product Details',
+        cartTitle: 'Shopping Cart', emptyCart: 'Your cart is empty', checkout: 'Proceed to Checkout',
+        subtotal: 'Subtotal', shipping: 'Shipping', free: 'FREE', total: 'Total',
+        checkoutTitle: 'Checkout', savedAddresses: 'Delivery Address', paymentMethod: 'Payment Method',
+        placeOrder: 'Confirm & Pay', cod: 'Cash on Delivery', stripe: 'Online Card (Stripe)',
+        ordersTitle: 'My Orders', compareTitle: 'Compare Products',
+        aiTitle: 'Velora AI Concierge', aiPlaceholder: 'Ask for gifts, comparisons, deals...',
+        profileTitle: 'Account', guestBannerTitle: 'Browsing as Guest',
+        guestBannerSub: 'Sign in to sync your cart, wishlist, and order tracking.',
+        signIn: 'Sign In', otpTitle: 'Verify Reset Code'
+      },
+      ar: {
+        brand: 'فيلورا',
+        studioSub: 'نظام تصميم UI/UX Pro Max • معاينة تفاعلية لتطبيق Flutter',
+        tabProto: 'نموذج تفاعلي', tabGallery: 'كل الشاشات (10)', tabSystem: 'نظام التصميم',
+        simShimmer: 'تحميل Shimmer', simOffline: 'بدون إنترنت',
+        screensHeading: 'شاشات التطبيق (قابلة للضغط)',
+        uxNotesHeading: 'أبرز نقاط الـ UX والهندسة',
+        quickDemoHeading: 'تحكم سريع بالمعاينة',
+        quickDemoDesc: 'جرّب الضغط على المنتجات، المفضلة، السلة، المقارنة، أو بدّل بين الوضع الداكن والعربي RTL من الأعلى.',
+        offlineMsg: 'أنت غير متصل — يتم عرض البيانات المخزنة مؤقتاً',
+        filterTitle: 'تصفية وترتيب', close: 'إغلاق', sortBy: 'ترتيب حسب', maxPrice: 'أقصى سعر',
+        brandLabel: 'الماركة', reset: 'إعادة ضبط', applyFilters: 'تطبيق الفلتر',
+        currency: 'ج.م',
+        searchPlaceholder: 'ابحث عن منتجات أو ماركات...',
+        heroBadge: 'مجموعة 2026 الجديدة', heroTitle: 'فخامة هادئة تصلك اليوم.',
+        heroSub: 'تشكيلة مختارة من التقنية والأزياء مع توصيل سريع داخل القاهرة.',
+        heroCta: 'استكشف المجموعة',
+        categories: 'الأقسام', seeAll: 'عرض الكل', curated: 'مختار لك بعناية',
+        recentlyViewed: 'شاهدته مؤخراً', compare: 'قارن',
+        navHome: 'الرئيسية', navCats: 'الأقسام', navWish: 'المفضلة', navOrders: 'طلباتي', navProfile: 'حسابي',
+        inStock: 'متوفر بالمخزون', addToCart: 'أضف للسلة', totalPrice: 'الإجمالي',
+        similar: 'منتجات مشابهة', description: 'تفاصيل المنتج',
+        cartTitle: 'سلة التسوق', emptyCart: 'السلة فارغة حالياً', checkout: 'إتمام الطلب',
+        subtotal: 'المجموع الفرعي', shipping: 'الشحن', free: 'مجاني', total: 'الإجمالي',
+        checkoutTitle: 'إتمام الشراء', savedAddresses: 'عنوان التوصيل', paymentMethod: 'طريقة الدفع',
+        placeOrder: 'تأكيد والدفع', cod: 'الدفع عند الاستلام', stripe: 'بطاقة أونلاين (Stripe)',
+        ordersTitle: 'طلباتي السابقة', compareTitle: 'مقارنة المنتجات',
+        aiTitle: 'مساعد فيلورا الذكي', aiPlaceholder: 'اسأل عن هدية أو مقارنة أو عروض...',
+        profileTitle: 'حسابي', guestBannerTitle: 'تتصفح كزائر',
+        guestBannerSub: 'سجّل دخولك لمزامنة السلة والمفضلة وتتبع طلباتك.',
+        signIn: 'تسجيل الدخول', otpTitle: 'تأكيد رمز الاستعادة'
+      }
+    };
+
+    const SCREENS_META = [
+      { id: 'home', en: 'Home (Curated + Guest)', ar: 'الرئيسية (متكاملة)', badge: 'REBRAND' },
+      { id: 'categories', en: 'Categories & Subcategories', ar: 'الأقسام والفرعية' },
+      { id: 'catalog', en: 'Catalog + Filters + Sort', ar: 'المنتجات + الفلتر', badge: 'PAGINATED' },
+      { id: 'details', en: 'Product Details + Similar', ar: 'تفاصيل المنتج' },
+      { id: 'cart', en: 'Smart Cart + Free Shipping', ar: 'سلة التسوق الذكية' },
+      { id: 'checkout', en: 'Checkout (Addresses + Stripe)', ar: 'الدفع والعناوين', badge: 'STRIPE' },
+      { id: 'orders', en: 'Orders History & Tracking', ar: 'طلباتي وتتبع الشحن', badge: 'NEW' },
+      { id: 'compare', en: 'Compare Products Table', ar: 'مقارنة المنتجات', badge: 'CV STAR' },
+      { id: 'ai', en: 'AI Shopping Concierge', ar: 'المساعد الذكي للتسوق', badge: 'AI' },
+      { id: 'profile', en: 'Profile, Settings & Auth', ar: 'الحساب والإعدادات' },
+      { id: 'auth', en: 'Sign In + OTP Reset Flow', ar: 'تسجيل الدخول + OTP', badge: 'SECURE' }
+    ];
+
+    const UX_NOTES = {
+      home: [
+        ['Rebranded Luxury Identity', 'Replaces generic Route blue with Obsidian, Warm Alabaster, and Gold accents + custom SVG wordmark.'],
+        ['Liquid Glass Bottom Bar', 'Floating translucent nav bar with clear active pill and safe-area clearance.'],
+        ['Guest Mode First', 'Users explore the full catalog immediately — no forced login wall on launch.']
+      ],
+      categories: [
+        ['Real Subcategory Filtering', 'Fixes the bug where tapping subcategories loaded parent categories instead of subcategory[in].'],
+        ['Split-View Clarity', 'Left category rail + right editorial banner & clean subcategory cards.']
+      ],
+      catalog: [
+        ['Server Pagination + Debounced Search', 'Infinite scroll with page/limit params + 350ms debounced keyword search.'],
+        ['Filter & Sort Bottom Sheet', 'Price range slider, sort by price/rating/sales, brand & category chips.'],
+        ['Compare Selection Pill', 'Pick 2–3 products directly from cards to open side-by-side comparison.']
+      ],
+      details: [
+        ['Conditional Variants Only', 'Sizes appear only for fashion items (fixed hardcoded shoe sizes on laptops!).'],
+        ['Hero Image & Similar Products', 'Full-bleed gallery with floating glass controls + similar items rail at bottom.'],
+        ['Sticky Glass Buy Bar', 'Live total price updates with quantity stepper and one-tap Add to Cart.']
+      ],
+      cart: [
+        ['Free Shipping Progress Bar', 'Dynamic motivation bar showing exact amount remaining for free delivery.'],
+        ['Undo-Capable Item Removal', 'Instant feedback with Undo toast instead of jarring blocking loaders.'],
+        ['Clean BLoC Separation', 'Side effects (toasts) driven by BlocListener, never hardcoded inside Cubits.']
+      ],
+      checkout: [
+        ['Saved Addresses Book', 'Uses /api/v1/addresses to pick between Home, Work, or add a new address.'],
+        ['Dual Payment Support', 'Supports both Cash on Delivery and real Stripe Checkout Session WebView.']
+      ],
+      orders: [
+        ['Real Order History API', 'Displays past orders from /api/v1/orders/user/:id with Paid & Delivered status pills.'],
+        ['Visual Delivery Stepper', 'Clear timeline: Confirmed → Packed → Out for Delivery → Delivered.']
+      ],
+      compare: [
+        ['Standout Portfolio Feature', 'Side-by-side comparison matrix highlighting Best Price and Highest Rating automatically.'],
+        ['Direct Conversion', 'Users can add the winning product straight to cart from the comparison table.']
+      ],
+      ai: [
+        ['Interactive AI Concierge', 'Natural-language shopping assistant returning clickable, real catalog cards inside chat.'],
+        ['Smart Prompt Chips', 'One-tap budget & gift prompts reduce typing friction on mobile.']
+      ],
+      profile: [
+        ['Unified Theme & Language Switch', 'Real Light/Dark mode and EN/AR RTL toggles persisted locally.'],
+        ['Secure Storage & Sync', 'JWT stored in flutter_secure_storage; profile updates sync server-first before local cache.']
+      ],
+      auth: [
+        ['Complete Recovery Flow', 'Adds the missing Verify OTP + New Password screens wired to Route API endpoints.'],
+        ['Zero Hardcoded Credentials', 'Clean empty fields with autofill hints, password visibility toggle, and inline validation.']
+      ]
+    };
+
+    // ---------- HELPERS ----------
+    const t = (key) => I18N[state.lang][key] || key;
+    const fmtPrice = (val) => `${t('currency')} ${val.toLocaleString()}`;
+    const cartCount = () => state.cart.reduce((a, b) => a + b.qty, 0);
+    const getProduct = (id) => PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+
+    function productArtwork(type, accent = '#A16207') {
+      if (type === 'headphones') return `
+        <svg class="art-svg" viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="40" fill="currentColor" fill-opacity="0.04"/>
+          <path d="M22 52V46C22 31.64 33.64 20 48 20C62.36 20 74 31.64 74 46V52" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="17" y="48" width="14" height="26" rx="7" fill="currentColor"/>
+          <rect x="65" y="48" width="14" height="26" rx="7" fill="currentColor"/>
+          <rect x="21" y="54" width="3" height="14" rx="1.5" fill="${accent}"/>
+          <rect x="72" y="54" width="3" height="14" rx="1.5" fill="${accent}"/>
+        </svg>`;
+      if (type === 'watch') return `
+        <svg class="art-svg" viewBox="0 0 96 96" fill="none">
+          <rect x="37" y="10" width="22" height="18" rx="5" fill="currentColor" fill-opacity="0.75"/>
+          <rect x="37" y="68" width="22" height="18" rx="5" fill="currentColor" fill-opacity="0.75"/>
+          <rect x="27" y="24" width="42" height="48" rx="13" fill="currentColor"/>
+          <rect x="32" y="29" width="32" height="38" rx="9" fill="#0C0A09"/>
+          <circle cx="48" cy="48" r="11" stroke="${accent}" stroke-width="2.2"/>
+          <path d="M48 41V48L53 51" stroke="#FAFAF9" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="70" y="38" width="4" height="10" rx="2" fill="${accent}"/>
+        </svg>`;
+      if (type === 'sneaker') return `
+        <svg class="art-svg" viewBox="0 0 96 96" fill="none">
+          <path d="M16 58C16 52 22 47 28 45L42 32C45 29 49 30 51 34C54 41 62 45 73 47C79 48 82 52 82 57V62C82 65 79 68 75 68H22C18 68 16 65 16 62V58Z" fill="currentColor"/>
+          <path d="M18 62H80" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M36 42L45 48M42 37L50 43" stroke="#FAFAF9" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      return `
+        <svg class="art-svg" viewBox="0 0 96 96" fill="none">
+          <path d="M35 34V27C35 21.5 39.5 17 45 17H51C56.5 17 61 21.5 61 27V34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <rect x="18" y="33" width="60" height="42" rx="11" fill="currentColor"/>
+          <path d="M18 48H78" stroke="${accent}" stroke-width="2.5"/>
+          <rect x="43" y="43" width="10" height="10" rx="3" fill="${accent}"/>
+        </svg>`;
+    }
+
+    const ICONS = {
+      home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+      grid: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+      heart: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      heartFill: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      orders: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+      user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      cart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      sliders: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
+      sparkles: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>`,
+      back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>`,
+      star: `<svg width="12" height="12" viewBox="0 0 24 24" fill="#D4A017"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+      trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+      card: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+      cash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+      compare: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>`,
+      check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+    };
+
+    let toastTimer = null;
+    function showToast(msg, undoCb = null) {
+      const el = document.getElementById('appToast');
+      const txt = document.getElementById('toastText');
+      const act = document.getElementById('toastAction');
+      txt.textContent = msg;
+      if (undoCb) {
+        act.style.display = 'inline';
+        act.onclick = () => { undoCb(); el.classList.remove('show'); };
+      } else {
+        act.style.display = 'none';
+      }
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // ---------- INTERACTIONS ----------
+    function goTo(screenId) {
+      state.screen = screenId;
+      renderAll();
+    }
+    function openProduct(id) {
+      state.selectedProductId = id;
+      state.detailQty = 1;
+      goTo('details');
+    }
+    function toggleFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.isGuest) { showToast(state.lang === 'ar' ? 'سجّل دخولك لحفظ المفضلة' : 'Sign in to save wishlist items'); return; }
+      if (state.wishlist.has(id)) {
+        state.wishlist.delete(id);
+        showToast(state.lang === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from Saved');
+      } else {
+        state.wishlist.add(id);
+        showToast(state.lang === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved to Wishlist');
+      }
+      renderAll();
+    }
+    function toggleCompare(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.compareIds.has(id)) state.compareIds.delete(id);
+      else if (state.compareIds.size < 3) state.compareIds.add(id);
+      else showToast(state.lang === 'ar' ? 'الحد الأقصى 3 منتجات للمقارنة' : 'Compare up to 3 products');
+      renderAll();
+    }
+    function addToCart(id, qty = 1, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.isGuest) {
+        showToast(state.lang === 'ar' ? 'سجّل دخولك لإضافة منتجات للسلة' : 'Sign in to add items to cart');
+        goTo('auth');
+        return;
+      }
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) existing.qty += qty;
+      else state.cart.push({ id, qty });
+      showToast(state.lang === 'ar' ? 'تمت الإضافة إلى السلة' : 'Added to cart');
+      renderAll();
+    }
+    function updateCartQty(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const item = state.cart[idx];
+      if (item.qty + delta <= 0) {
+        const removed = { ...item };
+        state.cart.splice(idx, 1);
+        showToast(state.lang === 'ar' ? 'تم حذف المنتج' : 'Item removed', () => {
+          state.cart.push(removed);
+          renderAll();
+        });
+      } else {
+        item.qty += delta;
+      }
+      renderAll();
+    }
+    function openFilterSheet() { document.getElementById('filterSheet').classList.add('open'); renderSortChips(); }
+    function closeFilterSheet() { document.getElementById('filterSheet').classList.remove('open'); }
+    function updatePriceFilter(v) { state.maxPrice = Number(v); document.getElementById('priceVal').textContent = fmtPrice(state.maxPrice); }
+    function resetFilters() { state.maxPrice = 15000; state.selectedSort = 'popular'; closeFilterSheet(); renderAll(); }
+    function applyFilters() { closeFilterSheet(); showToast(state.lang === 'ar' ? 'تم تطبيق الفلاتر' : 'Filters applied'); renderAll(); }
+    function toggleGuestMode() {
+      state.isGuest = !state.isGuest;
+      document.getElementById('btnGuestToggle').textContent = state.isGuest ? 'Switch to Signed-In User' : 'Switch to Guest Mode';
+      renderAll();
+    }
+
+    function sendAiPrompt(text) {
+      state.chatMessages.push({ role: 'user', text });
+      state.chatMessages.push({
+        role: 'ai',
+        text: state.lang === 'ar'
+          ? 'إليك أفضل اختيارين مطابقين لميزانيتك وتقييمهما فوق 4.7 نجوم:'
+          : 'Here are the top 2 picks matching your request, both rated 4.7+ stars:',
+        picks: ['p3', 'p4']
+      });
+      renderViewport();
+      const vp = document.getElementById('appViewport');
+      vp.scrollTop = vp.scrollHeight;
+    }
+
+    // ---------- RENDER CARDS ----------
+    function renderProductCard(p, showCompare = false) {
+      const loc = p[state.lang];
+      const disc = p.oldPrice ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+      const isFav = state.wishlist.has(p.id);
+      const isCmp = state.compareIds.has(p.id);
+      return `
+        <div class="product-card">
+          <div class="prod-thumb" onclick="openProduct('${p.id}')">
+            ${disc ? `<span class="discount-tag">-${disc}%</span>` : ''}
+            <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)" aria-label="Wishlist">
+              ${isFav ? ICONS.heartFill : ICONS.heart}
+            </button>
+            ${showCompare ? `<button class="compare-pill ${isCmp ? 'selected' : ''}" onclick="toggleCompare('${p.id}', event)">${isCmp ? '✓ ' : '+ '}${t('compare')}</button>` : ''}
+            ${productArtwork(p.art)}
+          </div>
+          <div class="prod-body">
+            <span class="prod-brand">${p.brand}</span>
+            <div class="prod-name" onclick="openProduct('${p.id}')" style="cursor:pointer">${loc.name}</div>
+            <div class="prod-meta">${ICONS.star} <strong>${p.rating}</strong> <span>(${p.reviews})</span></div>
+            <div class="prod-footer">
+              <div>
+                <span class="price-now">${fmtPrice(p.price)}</span>
+                ${p.oldPrice ? `<span class="price-old">${fmtPrice(p.oldPrice)}</span>` : ''}
+              </div>
+              <button class="add-mini" onclick="addToCart('${p.id}', 1, event)" aria-label="Add to cart">${ICONS.plus}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderShimmerGrid() {
+      return `<div class="product-grid">${[1,2,3,4].map(() => `
+        <div class="product-card" style="padding:10px">
+          <div class="shimmer-box" style="height:120px;margin-bottom:10px"></div>
+          <div class="shimmer-box" style="height:10px;width:45%;margin-bottom:6px"></div>
+          <div class="shimmer-box" style="height:13px;width:90%;margin-bottom:6px"></div>
+          <div class="shimmer-box" style="height:13px;width:65%"></div>
+        </div>`).join('')}</div>`;
+    }
+
+    // ---------- SCREEN RENDERERS ----------
+    function renderScreenHtml(screenId) {
+      if (screenId === 'home') {
+        return `
+          <div class="app-pad row-between" style="padding-bottom:4px">
+            <div class="row-center">
+              <div class="brand-mark" style="width:34px;height:34px;border-radius:10px">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 5L12 20L20 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5L12 10L14.5 5" stroke="#D4A017" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div style="font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:0.06em;line-height:1">${t('brand')}</div>
+                <div style="font-size:10px;color:var(--text-secondary)">${state.lang === 'ar' ? 'القاهرة، مصر' : 'Cairo, Egypt'}</div>
+              </div>
+            </div>
+            <div class="row-center">
+              <button class="icon-btn" onclick="goTo('ai')" title="AI Concierge" style="color:var(--accent)">${ICONS.sparkles}</button>
+              <button class="icon-btn" onclick="goTo('cart')" title="Cart">
+                ${ICONS.cart}
+                ${cartCount() > 0 ? `<span class="badge-dot">${cartCount()}</span>` : ''}
+              </button>
+            </div>
+          </div>
+
+          ${state.isGuest ? `
+            <div style="margin:8px 16px 0;padding:10px 12px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="font-size:11px"><strong style="display:block">${t('guestBannerTitle')}</strong><span style="color:var(--text-secondary)">${t('guestBannerSub')}</span></div>
+              <button onclick="goTo('auth')" style="background:var(--primary);color:var(--on-primary);padding:6px 11px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap">${t('signIn')}</button>
+            </div>` : ''}
+
+          <div class="search-bar">
+            <span style="color:var(--text-secondary)">${ICONS.search}</span>
+            <input type="text" placeholder="${t('searchPlaceholder')}" onkeydown="if(event.key==='Enter') goTo('catalog')" />
+            <button onclick="goTo('catalog'); setTimeout(openFilterSheet, 50)" style="color:var(--primary)">${ICONS.sliders}</button>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-orb"></div>
+            <span class="hero-pill">${ICONS.sparkles} ${t('heroBadge')}</span>
+            <div class="hero-title">${t('heroTitle')}</div>
+            <div class="hero-sub">${t('heroSub')}</div>
+            <button class="hero-cta" onclick="goTo('catalog')">${t('heroCta')} →</button>
+          </div>
+
+          <div class="section-head">
+            <h3>${t('categories')}</h3>
+            <button class="see-all" onclick="goTo('categories')">${t('seeAll')}</button>
+          </div>
+          <div class="chips-row">
+            ${['All', ...CATEGORIES.map(c => c[state.lang])].map((label, idx) => `
+              <button class="cat-chip ${idx === 0 ? 'active' : ''}" onclick="goTo('catalog')">${label}</button>`).join('')}
+          </div>
+
+          <div class="section-head">
+            <h3>${t('curated')}</h3>
+            <button class="see-all" onclick="goTo('catalog')">${t('seeAll')}</button>
+          </div>
+          ${state.shimmer ? renderShimmerGrid() : `<div class="product-grid">${PRODUCTS.map(p => renderProductCard(p, false)).join('')}</div>`}
+        `;
+      }
+
+      if (screenId === 'categories') {
+        const activeCat = CATEGORIES[state.activeCatIdx];
+        return `
+          <div class="app-pad row-between">
+            <h2 style="font-family:var(--font-display);font-size:24px;font-weight:700">${t('categories')}</h2>
+            <button class="icon-btn" onclick="goTo('cart')">${ICONS.cart}${cartCount() ? `<span class="badge-dot">${cartCount()}</span>` : ''}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:108px 1fr;gap:12px;padding:4px 14px">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${CATEGORIES.map((c, idx) => `
+                <button onclick="state.activeCatIdx=${idx};renderViewport()" style="padding:14px 10px;border-radius:14px;font-size:12px;font-weight:700;text-align:start;background:${idx === state.activeCatIdx ? 'var(--primary)' : 'var(--surface)'};color:${idx === state.activeCatIdx ? 'var(--on-primary)' : 'var(--text-secondary)'};border:1px solid var(--border)">
+                  ${c[state.lang]}
+                </button>`).join('')}
+            </div>
+            <div>
+              <div style="border-radius:18px;padding:16px;background:linear-gradient(135deg,#1C1917,#4B3516);color:#fff;margin-bottom:12px">
+                <div style="font-size:10px;opacity:0.75;text-transform:uppercase;letter-spacing:0.08em">${t('brand')}</div>
+                <div style="font-family:var(--font-display);font-size:22px;font-weight:700;margin:4px 0 10px">${activeCat[state.lang]}</div>
+                <button onclick="goTo('catalog')" style="background:#D4A017;color:#0C0A09;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700">${t('heroCta')}</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                ${activeCat.subs[state.lang].map((sub, i) => `
+                  <button onclick="goTo('catalog')" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px">
+                    <div style="width:46px;height:46px;border-radius:14px;background:var(--surface-variant);display:grid;place-items:center">
+                      ${productArtwork(PRODUCTS[i % PRODUCTS.length].art)}
+                    </div>
+                    <span style="font-size:11px;font-weight:600">${sub}</span>
+                  </button>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (screenId === 'catalog') {
+        const filtered = PRODUCTS.filter(p => p.price <= state.maxPrice);
+        return `
+          <div class="app-pad row-between" style="padding-bottom:0">
+            <button class="icon-btn" onclick="goTo('home')">${ICONS.back}</button>
+            <strong style="font-family:var(--font-display);font-size:22px">${state.lang === 'ar' ? 'المنتجات' : 'Catalog'}</strong>
+            <button class="icon-btn" onclick="openFilterSheet()">${ICONS.sliders}</button>
+          </div>
+          <div class="search-bar">
+            <span style="color:var(--text-secondary)">${ICONS.search}</span>
+            <input type="text" placeholder="${t('searchPlaceholder')}" />
+          </div>
+          <div class="chips-row">
+            <button class="cat-chip active" onclick="openFilterSheet()">${ICONS.sliders} ${t('filterTitle')}</button>
+            <button class="cat-chip" onclick="goTo('compare')">${ICONS.compare} ${t('compare')} (${state.compareIds.size})</button>
+            <span class="cat-chip">≤ ${fmtPrice(state.maxPrice)}</span>
+          </div>
+          ${state.shimmer ? renderShimmerGrid() : `<div class="product-grid">${filtered.map(p => renderProductCard(p, true)).join('')}</div>`}
+          <div style="text-align:center;padding:6px 16px 20px;font-size:11px;color:var(--text-secondary)">
+            ${state.lang === 'ar' ? 'التمرير اللانهائي مفعّل • الصفحة 1 من 6' : 'Infinite Scroll Pagination • Page 1 of 6'}
+          </div>`;
+      }
+
+      if (screenId === 'details') {
+        const p = getProduct(state.selectedProductId);
+        const loc = p[state.lang];
+        const isFav = state.wishlist.has(p.id);
+        return `
+          <div style="position:relative;height:255px;background:var(--surface-variant);display:grid;place-items:center">
+            <div style="position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between">
+              <button class="icon-btn" style="background:var(--glass-bg)" onclick="goTo('catalog')">${ICONS.back}</button>
+              <div class="row-center">
+                <button class="icon-btn" style="background:var(--glass-bg)" onclick="showToast('${state.lang === 'ar' ? 'تم نسخ رابط المنتج' : 'Product deep-link copied!'}')">${ICONS.share}</button>
+                <button class="icon-btn" style="background:var(--glass-bg);color:${isFav ? 'var(--error)' : 'inherit'}" onclick="toggleFav('${p.id}')">${isFav ? ICONS.heartFill : ICONS.heart}</button>
+              </div>
+            </div>
+            <div style="transform:scale(1.65)">${productArtwork(p.art)}</div>
+            <div style="position:absolute;bottom:12px;display:flex;gap:6px">
+              <span style="width:20px;height:6px;border-radius:999px;background:var(--primary)"></span>
+              <span style="width:6px;height:6px;border-radius:999px;background:var(--border)"></span>
+              <span style="width:6px;height:6px;border-radius:999px;background:var(--border)"></span>
+            </div>
+          </div>
+
+          <div class="app-pad">
+            <div class="row-between">
+              <span class="prod-brand" style="font-size:11px">${p.brand}</span>
+              <span class="status-pill status-delivered">${ICONS.check} ${t('inStock')} (${p.stock})</span>
+            </div>
+            <h2 style="font-family:var(--font-display);font-size:25px;font-weight:700;margin:6px 0;line-height:1.15">${loc.name}</h2>
+            <div class="row-between" style="margin-bottom:14px">
+              <div class="row-center" style="font-size:12px">${ICONS.star} <strong>${p.rating}</strong> <span style="color:var(--text-secondary)">(${p.reviews} ${state.lang === 'ar' ? 'تقييم' : 'reviews'})</span></div>
+              <div class="row-center">
+                <strong style="font-size:18px">${fmtPrice(p.price)}</strong>
+                ${p.oldPrice ? `<span style="font-size:12px;color:var(--text-secondary);text-decoration:line-through">${fmtPrice(p.oldPrice)}</span>` : ''}
+              </div>
+            </div>
+
+            ${p.hasSizes ? `
+              <div style="margin-bottom:14px">
+                <div class="field-label">${state.lang === 'ar' ? 'المقاس (EU)' : 'Select Size (EU)'}</div>
+                <div class="row-center">
+                  ${['40','41','42','43','44'].map(s => `
+                    <button onclick="state.selectedSize='${s}';renderViewport()" style="width:40px;height:40px;border-radius:12px;font-size:12px;font-weight:700;background:${state.selectedSize === s ? 'var(--primary)' : 'var(--surface)'};color:${state.selectedSize === s ? 'var(--on-primary)' : 'var(--text-primary)'};border:1px solid var(--border)">${s}</button>`).join('')}
+                </div>
+              </div>` : ''}
+
+            <div style="margin-bottom:14px">
+              <div class="field-label">${state.lang === 'ar' ? 'اللون' : 'Finish / Color'}</div>
+              <div class="row-center">
+                ${p.colors.map(c => `
+                  <button onclick="state.selectedColor='${c}';renderViewport()" style="width:30px;height:30px;border-radius:50%;background:${c};border:${state.selectedColor === c ? '3px solid var(--accent)' : '2px solid var(--border)'}"></button>`).join('')}
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px">
+              <div class="field-label">${t('description')}</div>
+              <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">${loc.desc}</p>
+            </div>
+
+            <div style="padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);margin-bottom:16px">
+              <div class="row-between" style="margin-bottom:12px">
+                <div>
+                  <div style="font-size:10px;color:var(--text-secondary)">${t('totalPrice')}</div>
+                  <strong style="font-size:18px">${fmtPrice(p.price * state.detailQty)}</strong>
+                </div>
+                <div class="stepper">
+                  <button onclick="if(state.detailQty>1){state.detailQty--;renderViewport()}">−</button>
+                  <span>${state.detailQty}</span>
+                  <button onclick="state.detailQty++;renderViewport()">+</button>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="addToCart('${p.id}', state.detailQty)">${ICONS.cart} ${t('addToCart')}</button>
+            </div>
+
+            <div style="font-family:var(--font-display);font-size:19px;font-weight:700;margin-bottom:10px">${t('similar')}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              ${PRODUCTS.filter(x => x.id !== p.id).slice(0,2).map(x => renderProductCard(x, false)).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (screenId === 'cart') {
+        const sub = state.cart.reduce((acc, item) => acc + getProduct(item.id).price * item.qty, 0);
+        const freeThreshold = 15000;
+        const pct = Math.min(100, Math.round((sub / freeThreshold) * 100));
+        const remain = Math.max(0, freeThreshold - sub);
+        return `
+          <div class="app-pad row-between">
+            <button class="icon-btn" onclick="goTo('home')">${ICONS.back}</button>
+            <strong style="font-family:var(--font-display);font-size:22px">${t('cartTitle')} (${cartCount()})</strong>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="free-ship-box">
+            <div class="row-between" style="font-size:11px;font-weight:600">
+              <span>${remain === 0
+                ? (state.lang === 'ar' ? 'مبروك! حصلت على شحن مجاني سريع' : 'Unlocked Free Express Shipping!')
+                : (state.lang === 'ar' ? `أضف ${fmtPrice(remain)} للشحن المجاني` : `Add ${fmtPrice(remain)} more for Free Shipping`)}</span>
+              <span style="color:${remain === 0 ? 'var(--success)' : 'var(--accent)'}">${pct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${remain === 0 ? 'done' : ''}" style="width:${pct}%"></div></div>
+          </div>
+
+          <div class="app-pad" style="padding-top:4px">
+            ${state.cart.length === 0 ? `
+              <div style="text-align:center;padding:56px 20px">
+                <div style="color:var(--text-secondary);margin-bottom:10px">${ICONS.cart}</div>
+                <strong style="display:block;margin-bottom:14px">${t('emptyCart')}</strong>
+                <button class="btn-primary" onclick="goTo('catalog')">${t('heroCta')}</button>
+              </div>` : `
+              ${state.cart.map(ci => {
+                const p = getProduct(ci.id);
+                return `
+                  <div class="cart-row">
+                    <div class="cart-img" onclick="openProduct('${p.id}')">${productArtwork(p.art)}</div>
+                    <div style="flex:1;min-width:0">
+                      <div class="row-between" style="align-items:start">
+                        <div style="font-size:12px;font-weight:700;line-height:1.3">${p[state.lang].name}</div>
+                        <button onclick="updateCartQty('${p.id}', -${ci.qty})" style="color:var(--text-secondary)">${ICONS.trash}</button>
+                      </div>
+                      <div style="font-size:10px;color:var(--accent);font-weight:700;margin:3px 0 8px">${p.brand}</div>
+                      <div class="row-between">
+                        <strong style="font-size:13px">${fmtPrice(p.price * ci.qty)}</strong>
+                        <div class="stepper">
+                          <button onclick="updateCartQty('${p.id}', -1)">−</button>
+                          <span>${ci.qty}</span>
+                          <button onclick="updateCartQty('${p.id}', 1)">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin:14px 0">
+                <div class="row-between" style="font-size:12px;margin-bottom:8px;color:var(--text-secondary)"><span>${t('subtotal')}</span><span>${fmtPrice(sub)}</span></div>
+                <div class="row-between" style="font-size:12px;margin-bottom:10px;color:var(--text-secondary)"><span>${t('shipping')}</span><span style="color:var(--success);font-weight:700">${remain === 0 ? t('free') : fmtPrice(120)}</span></div>
+                <div class="row-between" style="font-size:15px;font-weight:700;padding-top:10px;border-top:1px solid var(--border)"><span>${t('total')}</span><span>${fmtPrice(sub + (remain === 0 ? 0 : 120))}</span></div>
+              </div>
+              <button class="btn-gold" onclick="goTo('checkout')">${t('checkout')} →</button>
+            `}
+          </div>`;
+      }
+
+      if (screenId === 'checkout') {
+        const sub = state.cart.reduce((acc, item) => acc + getProduct(item.id).price * item.qty, 0) || 16780;
+        return `
+          <div class="app-pad row-between">
+            <button class="icon-btn" onclick="goTo('cart')">${ICONS.back}</button>
+            <strong style="font-family:var(--font-display);font-size:22px">${t('checkoutTitle')}</strong>
+            <div style="width:40px"></div>
+          </div>
+          <div class="app-pad">
+            <div class="field-label">${t('savedAddresses')}</div>
+            <div class="option-card ${state.selectedAddress === 'addr1' ? 'selected' : ''}" onclick="state.selectedAddress='addr1';renderViewport()">
+              <div>
+                <strong style="font-size:13px;display:block">${state.lang === 'ar' ? 'المنزل — التجمع الخامس' : 'Home — New Cairo'}</strong>
+                <span style="font-size:11px;color:var(--text-secondary)">Villa 14, 5th Settlement • 0100-XXX-XXXX</span>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card ${state.selectedAddress === 'addr2' ? 'selected' : ''}" onclick="state.selectedAddress='addr2';renderViewport()">
+              <div>
+                <strong style="font-size:13px;display:block">${state.lang === 'ar' ? 'العمل — المعادي' : 'Office — Maadi'}</strong>
+                <span style="font-size:11px;color:var(--text-secondary)">Road 9, Degla, Cairo</span>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+
+            <div class="field-label" style="margin-top:16px">${t('paymentMethod')}</div>
+            <div class="option-card ${state.paymentMethod === 'stripe' ? 'selected' : ''}" onclick="state.paymentMethod='stripe';renderViewport()">
+              <div class="row-center">
+                <div class="icon-btn" style="width:36px;height:36px">${ICONS.card}</div>
+                <div>
+                  <strong style="font-size:13px;display:block">${t('stripe')}</strong>
+                  <span style="font-size:10px;color:var(--text-secondary)">Visa / Mastercard • Encrypted Stripe Session</span>
+                </div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card ${state.paymentMethod === 'cod' ? 'selected' : ''}" onclick="state.paymentMethod='cod';renderViewport()">
+              <div class="row-center">
+                <div class="icon-btn" style="width:36px;height:36px">${ICONS.cash}</div>
+                <div>
+                  <strong style="font-size:13px;display:block">${t('cod')}</strong>
+                  <span style="font-size:10px;color:var(--text-secondary)">${state.lang === 'ar' ? 'ادفع نقداً عند استلام الطلب' : 'Pay cash when your order arrives'}</span>
+                </div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+
+            <div style="margin:18px 0 12px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--border)">
+              <div class="row-between" style="font-size:14px;font-weight:700"><span>${t('total')}</span><span>${fmtPrice(sub)}</span></div>
+            </div>
+            <button class="btn-gold" onclick="showToast('${state.lang === 'ar' ? 'تم تأكيد طلبك بنجاح!' : 'Order placed successfully!'}'); goTo('orders')">
+              ${t('placeOrder')} • ${fmtPrice(sub)}
+            </button>
+          </div>`;
+      }
+
+      if (screenId === 'orders') {
+        return `
+          <div class="app-pad">
+            <h2 style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:12px">${t('ordersTitle')}</h2>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px">
+              <div class="row-between" style="margin-bottom:10px">
+                <div>
+                  <strong style="font-size:13px">#VLR-9482</strong>
+                  <div style="font-size:11px;color:var(--text-secondary)">25 Dec 2026 • Stripe Paid</div>
+                </div>
+                <span class="status-pill status-transit">${state.lang === 'ar' ? 'في الطريق' : 'In Transit'}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin:12px 0">
+                <div style="flex:1;height:4px;border-radius:999px;background:var(--accent)"></div>
+                <div style="flex:1;height:4px;border-radius:999px;background:var(--accent)"></div>
+                <div style="flex:1;height:4px;border-radius:999px;background:var(--accent)"></div>
+                <div style="flex:1;height:4px;border-radius:999px;background:var(--border)"></div>
+              </div>
+              <div class="row-between" style="font-size:12px">
+                <span style="color:var(--text-secondary)">2 ${state.lang === 'ar' ? 'منتجات' : 'items'}</span>
+                <strong>${fmtPrice(16780)}</strong>
+              </div>
+            </div>
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px">
+              <div class="row-between" style="margin-bottom:8px">
+                <div>
+                  <strong style="font-size:13px">#VLR-8910</strong>
+                  <div style="font-size:11px;color:var(--text-secondary)">11 Dec 2026 • Cash on Delivery</div>
+                </div>
+                <span class="status-pill status-delivered">${ICONS.check} ${state.lang === 'ar' ? 'تم التوصيل' : 'Delivered'}</span>
+              </div>
+              <div class="row-between" style="font-size:12px;padding-top:8px;border-top:1px solid var(--border)">
+                <span style="color:var(--text-secondary)">1 ${state.lang === 'ar' ? 'منتج' : 'item'} • Sony WH-1000XM5</span>
+                <strong>${fmtPrice(12490)}</strong>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (screenId === 'compare') {
+        const list = Array.from(state.compareIds).map(getProduct);
+        const items = list.length >= 2 ? list.slice(0,2) : [PRODUCTS[0], PRODUCTS[1]];
+        const minPrice = Math.min(...items.map(i => i.price));
+        const maxRate = Math.max(...items.map(i => i.rating));
+        return `
+          <div class="app-pad row-between">
+            <button class="icon-btn" onclick="goTo('catalog')">${ICONS.back}</button>
+            <strong style="font-family:var(--font-display);font-size:22px">${t('compareTitle')}</strong>
+            <div style="width:40px"></div>
+          </div>
+          <div class="app-pad" style="padding-top:4px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    ${items.map(p => `<th><div style="display:grid;place-items:center;margin-bottom:6px">${productArtwork(p.art)}</div><div style="font-size:11px;line-height:1.25">${p.brand}</div></th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>${state.lang === 'ar' ? 'السعر' : 'Price'}</td>
+                    ${items.map(p => `<td><strong>${fmtPrice(p.price)}</strong>${p.price === minPrice ? `<br><span class="win-badge">${state.lang === 'ar' ? 'أفضل سعر' : 'Best Price'}</span>` : ''}</td>`).join('')}
+                  </tr>
+                  <tr>
+                    <td>${state.lang === 'ar' ? 'التقييم' : 'Rating'}</td>
+                    ${items.map(p => `<td>${ICONS.star} ${p.rating}${p.rating === maxRate ? `<br><span class="win-badge">${state.lang === 'ar' ? 'الأعلى' : 'Top Rated'}</span>` : ''}</td>`).join('')}
+                  </tr>
+                  <tr>
+                    <td>${state.lang === 'ar' ? 'المخزون' : 'Stock'}</td>
+                    ${items.map(p => `<td>${p.stock} ${state.lang === 'ar' ? 'قطعة' : 'left'}</td>`).join('')}
+                  </tr>
+                  <tr>
+                    <td>${state.lang === 'ar' ? 'شراء' : 'Action'}</td>
+                    ${items.map(p => `<td><button onclick="addToCart('${p.id}')" style="background:var(--primary);color:var(--on-primary);padding:7px 10px;border-radius:10px;font-size:10px;font-weight:700">${t('addToCart')}</button></td>`).join('')}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      if (screenId === 'ai') {
+        const msgs = state.chatMessages.length ? state.chatMessages : [
+          {
+            role: 'ai',
+            text: state.lang === 'ar'
+              ? 'أهلاً بك في مساعد فيلورا الذكي! أخبرني بميزانيتك أو ماذا تبحث عنه وسأرشح لك أفضل المنتجات.'
+              : 'Welcome to Velora AI Concierge! Tell me your budget or what you are shopping for and I will curate real matches.',
+            picks: []
+          }
+        ];
+        return `
+          <div class="app-pad row-between">
+            <button class="icon-btn" onclick="goTo('home')">${ICONS.back}</button>
+            <div class="row-center" style="color:var(--accent)">${ICONS.sparkles} <strong style="font-family:var(--font-display);font-size:21px;color:var(--text-primary)">${t('aiTitle')}</strong></div>
+            <div style="width:40px"></div>
+          </div>
+          <div class="app-pad" style="padding-top:4px">
+            <div class="chips-row" style="padding:0 0 12px">
+              <button class="cat-chip" onclick="sendAiPrompt(this.textContent)">${state.lang === 'ar' ? 'هدية تحت 5000 ج.م' : 'Gift under 5,000 EGP'}</button>
+              <button class="cat-chip" onclick="sendAiPrompt(this.textContent)">${state.lang === 'ar' ? 'أفضل سماعة عزل' : 'Best ANC headphones'}</button>
+            </div>
+            ${msgs.map(m => `
+              <div class="chat-bubble ${m.role === 'user' ? 'chat-user' : 'chat-ai'}">
+                <div>${m.text}</div>
+                ${m.picks && m.picks.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${m.picks.map(id => renderProductCard(getProduct(id), false)).join('')}</div>` : ''}
+              </div>`).join('')}
+            <div class="search-bar" style="margin:14px 0 0">
+              <input id="aiInput" type="text" placeholder="${t('aiPlaceholder')}" onkeydown="if(event.key==='Enter' && this.value.trim()){ sendAiPrompt(this.value.trim()); }" />
+              <button onclick="const i=document.getElementById('aiInput'); if(i.value.trim()) sendAiPrompt(i.value.trim());" style="background:var(--accent);color:var(--on-accent);padding:6px 12px;border-radius:10px;font-size:11px;font-weight:700">→</button>
+            </div>
+          </div>`;
+      }
+
+      if (screenId === 'profile') {
+        return `
+          <div class="app-pad">
+            <h2 style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:14px">${t('profileTitle')}</h2>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:16px">
+              <div style="width:52px;height:52px;border-radius:16px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-family:var(--font-display);font-size:22px;font-weight:700">${state.isGuest ? 'G' : 'Y'}</div>
+              <div style="flex:1">
+                <strong style="font-size:15px;display:block">${state.isGuest ? (state.lang === 'ar' ? 'زائر' : 'Guest Shopper') : 'Youssef Ahmed'}</strong>
+                <span style="font-size:11px;color:var(--text-secondary)">${state.isGuest ? t('guestBannerSub') : 'youssef@velora.app'}</span>
+              </div>
+              ${state.isGuest ? `<button onclick="goTo('auth')" style="background:var(--accent);color:var(--on-accent);padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700">${t('signIn')}</button>` : ''}
+            </div>
+
+            <button class="menu-row" style="width:100%" onclick="goTo('orders')"><span class="row-center">${ICONS.orders} ${t('ordersTitle')}</span><span>→</span></button>
+            <button class="menu-row" style="width:100%" onclick="goTo('checkout')"><span class="row-center">${ICONS.home} ${t('savedAddresses')}</span><span>→</span></button>
+            <button class="menu-row" style="width:100%" onclick="goTo('compare')"><span class="row-center">${ICONS.compare} ${t('compareTitle')}</span><span>→</span></button>
+            <button class="menu-row" style="width:100%" onclick="toggleTheme()"><span class="row-center">${ICONS.sparkles} ${state.lang === 'ar' ? 'الوضع الداكن / الفاتح' : 'Appearance (Light / Dark)'}</span><span style="color:var(--accent);font-size:11px">${state.theme.toUpperCase()}</span></button>
+            <button class="menu-row" style="width:100%" onclick="toggleLang()"><span class="row-center">${ICONS.grid} ${state.lang === 'ar' ? 'اللغة (العربية / English)' : 'Language (EN / العربية)'}</span><span style="color:var(--accent);font-size:11px">${state.lang.toUpperCase()}</span></button>
+            <button class="menu-row" style="width:100%;color:var(--error)" onclick="goTo('auth')"><span>${state.lang === 'ar' ? 'تسجيل الخروج / شاشة الدخول' : 'Sign Out / Auth Preview'}</span><span>→</span></button>
+          </div>`;
+      }
+
+      if (screenId === 'auth') {
+        return `
+          <div class="app-pad" style="padding-top:18px">
+            <div style="text-align:center;margin-bottom:20px">
+              <div class="brand-mark" style="width:52px;height:52px;border-radius:16px;margin:0 auto 10px">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 5L12 20L20 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5L12 10L14.5 5" stroke="#D4A017" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <h2 style="font-family:var(--font-display);font-size:28px;font-weight:700">${t('brand')}</h2>
+              <p style="font-size:12px;color:var(--text-secondary)">${state.lang === 'ar' ? 'تسجيل دخول آمن (بدون بيانات ثابتة)' : 'Secure Sign In • Zero Hardcoded Credentials'}</p>
+            </div>
+            <div class="field-group">
+              <label class="field-label">${state.lang === 'ar' ? 'البريد الإلكتروني' : 'Email Address'}</label>
+              <input class="field-input" type="email" placeholder="name@example.com" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">${state.lang === 'ar' ? 'كلمة المرور' : 'Password'}</label>
+              <input class="field-input" type="password" placeholder="••••••••" />
+            </div>
+            <button class="btn-primary" style="margin-top:6px" onclick="state.isGuest=false;showToast('${state.lang === 'ar' ? 'أهلاً بعودتك!' : 'Welcome back!'}');goTo('home')">${t('signIn')}</button>
+            <button class="btn-outline" style="margin-top:8px" onclick="state.isGuest=true;goTo('home')">${state.lang === 'ar' ? 'المتابعة كزائر' : 'Continue as Guest'}</button>
+
+            <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border)">
+              <div style="text-align:center;font-size:12px;font-weight:700;margin-bottom:4px">${t('otpTitle')}</div>
+              <div style="text-align:center;font-size:11px;color:var(--text-secondary)">${state.lang === 'ar' ? 'شاشة التحقق من رمز الاستعادة (جديدة)' : 'Complete 6-digit OTP & New Password flow'}</div>
+              <div class="otp-row">
+                <div class="otp-box filled">4</div><div class="otp-box filled">8</div><div class="otp-box filled">2</div>
+                <div class="otp-box filled">9</div><div class="otp-box">•</div><div class="otp-box">•</div>
+              </div>
+            </div>
+          </div>`;
+      }
+      return '';
+    }
+
+    // ---------- RENDER SHELLS ----------
+    function renderScreenNav() {
+      const el = document.getElementById('screenNavList');
+      el.innerHTML = SCREENS_META.map(s => `
+        <button class="screen-nav-btn ${state.screen === s.id ? 'active' : ''}" onclick="goTo('${s.id}')">
+          <span class="screen-nav-left">${s[state.lang]}</span>
+          ${s.badge ? `<span class="tag-new">${s.badge}</span>` : ''}
+        </button>`).join('');
+    }
+
+    function renderFloatingNav() {
+      const nav = document.getElementById('floatingNav');
+      const hideOn = ['auth', 'checkout'];
+      nav.classList.toggle('hidden', hideOn.includes(state.screen));
+      const items = [
+        { id: 'home', icon: ICONS.home, label: t('navHome') },
+        { id: 'categories', icon: ICONS.grid, label: t('navCats') },
+        { id: 'orders', icon: ICONS.orders, label: t('navOrders') },
+        { id: 'profile', icon: ICONS.user, label: t('navProfile') }
+      ];
+      nav.innerHTML = items.map(it => `
+        <button class="nav-item ${state.screen === it.id ? 'active' : ''}" onclick="goTo('${it.id}')">
+          ${it.icon}<span>${it.label}</span>
+        </button>`).join('');
+    }
+
+    function renderViewport() {
+      document.getElementById('appViewport').innerHTML = renderScreenHtml(state.screen);
+      document.getElementById('offlineBanner').classList.toggle('visible', state.offline);
+    }
+
+    function renderInspector() {
+      const notes = UX_NOTES[state.screen] || UX_NOTES.home;
+      document.getElementById('inspectorNotes').innerHTML = notes.map(([title, desc]) => `
+        <div class="inspector-item"><strong>${title}</strong><span>${desc}</span></div>`).join('');
+    }
+
+    function renderSortChips() {
+      const opts = [
+        { id: 'popular', en: 'Most Popular', ar: 'الأكثر مبيعاً' },
+        { id: 'price_asc', en: 'Price: Low → High', ar: 'السعر: الأقل أولاً' },
+        { id: 'price_desc', en: 'Price: High → Low', ar: 'السعر: الأعلى أولاً' },
+        { id: 'rating', en: 'Top Rated', ar: 'الأعلى تقييماً' }
+      ];
+      document.getElementById('sortChips').innerHTML = opts.map(o => `
+        <button class="cat-chip ${state.selectedSort === o.id ? 'active' : ''}" onclick="state.selectedSort='${o.id}';renderSortChips()">${o[state.lang]}</button>`).join('');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = SCREENS_META.slice(0, 10).map(s => `
+        <div class="mini-phone" onclick="switchView('prototype'); goTo('${s.id}')">
+          <div class="mini-phone-bar">
+            <span>${s[state.lang]}</span>
+            <span class="tag-new">${s.badge || 'VIEW'}</span>
+          </div>
+          <div class="mini-phone-body" style="max-height:360px;overflow:hidden;position:relative">
+            <div style="transform:scale(0.86);transform-origin:top center;pointer-events:none">
+              ${renderScreenHtml(s.id)}
+            </div>
+            <div style="position:absolute;inset:auto 0 0 0;height:48px;background:linear-gradient(transparent,var(--app-bg))"></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function applyStaticI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
+      });
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = state.lang;
+      document.getElementById('langLabel').textContent = state.lang === 'en' ? 'العربية (RTL)' : 'English (LTR)';
+      document.getElementById('themeLabel').textContent = state.theme === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function renderAll() {
+      applyStaticI18n();
+      renderScreenNav();
+      renderViewport();
+      renderFloatingNav();
+      renderInspector();
+      if (document.getElementById('view-gallery').classList.contains('active')) renderGallery();
+    }
+
+    // ---------- TOP CONTROLS ----------
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      renderAll();
+    }
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
+      renderAll();
+    }
+    function switchView(viewId) {
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${viewId}`));
+      if (viewId === 'gallery') renderGallery();
+    }
+
+    document.getElementById('btnTheme').onclick = toggleTheme;
+    document.getElementById('btnLang').onclick = toggleLang;
+    document.getElementById('btnShimmer').onclick = function() {
+      state.shimmer = !state.shimmer;
+      this.classList.toggle('active', state.shimmer);
+      renderViewport();
+    };
+    document.getElementById('btnOffline').onclick = function() {
+      state.offline = !state.offline;
+      this.classList.toggle('active', state.offline);
+      renderViewport();
+    };
+    document.querySelectorAll('.studio-tab').forEach(btn => {
+      btn.onclick = () => switchView(btn.dataset.view);
+    });
+
+    // URL parameter support for clean screenshot capture (?screen=home&theme=dark&lang=ar&capture=1)
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const s = params.get('screen');
+      const th = params.get('theme');
+      const lg = params.get('lang');
+      const cap = params.get('capture');
+      if (s) state.screen = s;
+      if (th === 'dark' || th === 'light') {
+        state.theme = th;
+        document.documentElement.setAttribute('data-theme', th);
+      }
+      if (lg === 'ar' || lg === 'en') state.lang = lg;
+      if (cap === '1') document.body.classList.add('capture-mode');
+      if (s === 'ai') {
+        state.chatMessages = [
+          { role: 'user', text: state.lang === 'ar' ? 'هدية تحت 5000 ج.م' : 'Gift under 5,000 EGP' },
+          {
+            role: 'ai',
+            text: state.lang === 'ar'
+              ? 'إليك أفضل اختيارين مطابقين لميزانيتك وتقييمهما فوق 4.7 نجوم:'
+              : 'Here are the top 2 picks matching your budget, both rated 4.7+ stars:',
+            picks: ['p3', 'p4']
+          }
+        ];
+      }
+    })();
+
+    renderAll();
+  </script>
+</body>
+</html>
